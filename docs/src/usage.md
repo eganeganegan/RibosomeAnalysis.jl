@@ -34,6 +34,37 @@ identifier from the structure. Metadata-assisted identification returns only
 hetero residues in its mapping and never classifies every nonstandard residue
 as an antibiotic. Supply mappings as CSV with `residue_name,name,class`.
 
+## Solvent accessibility and burial
+
+Calculate absolute atom- or residue-level solvent-accessible surface area
+(SASA) with an explicit structural context:
+
+```julia
+site_atoms = unique(vcat(site.residue_atom_indices...))
+model_atoms = findall(atom -> atom.model_id == ligand.model_id, structure.atoms)
+atoms = atomic_sasa(structure; atom_indices=site_atoms,
+                    context_indices=model_atoms, probe_radius=1.4,
+                    sphere_points=960)
+residues = residue_sasa(structure; atom_indices=site_atoms,
+                        context_indices=model_atoms)
+exposure = ligand_accessibility(structure, ligand)
+interface = interface_buried_surface_area(structure, ligand.atom_indices,
+                                          site_atoms)
+plot_residue_sasa(residues, "site-sasa.svg")
+```
+
+Targets must be part of the context that occludes them. A context may contain
+only one structural model. Hydrogens are excluded by default, and unknown
+elements require an explicit `radii` override. Compare results only when atom
+completeness, alternate-location handling, radii, probe radius, and sampling
+density are consistent.
+
+The binding-site CLI writes `binding_site_atomic_sasa.csv` and
+`binding_site_residue_sasa.csv`, adds ligand exposed/buried SASA to its summary,
+and records `--probe-radius` and `--sphere-points` in provenance metadata.
+These quantities measure geometric solvent occlusion, not pocket volume,
+binding affinity, free energy, or efficacy.
+
 ## Alignment
 
 ```julia

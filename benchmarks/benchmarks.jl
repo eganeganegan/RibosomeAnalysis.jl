@@ -15,6 +15,10 @@ suite["structure_loading"] = @benchmarkable load_structure($fixture)
 suite["binding_site"] =
     @benchmarkable identify_binding_site($structure, $ligand; cutoff = 5.0)
 suite["atomic_contacts"] = @benchmarkable atomic_contacts($structure, $ligand; cutoff = 4.0)
+suite["atomic_sasa_14_atoms_960_points"] =
+    @benchmarkable atomic_sasa($structure; sphere_points = 960)
+suite["ligand_accessibility_960_points"] =
+    @benchmarkable ligand_accessibility($structure, $ligand; sphere_points = 960)
 suite["kabsch"] = @benchmarkable kabsch($reference, $reference)
 suite["trajectory_rmsd_100_frames"] = @benchmarkable trajectory_rmsd($trajectory)
 suite["minimum_distance_100_frames"] =

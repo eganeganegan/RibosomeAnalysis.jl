@@ -2,7 +2,7 @@
 
 Core tests remain offline. This directory contains separately runnable checks
 that use public RCSB structures and an independently generated MDAnalysis
-reference.
+reference, plus a Biopython Shrake–Rupley solvent-accessibility reference.
 
 ## Public structures
 
@@ -41,6 +41,27 @@ The reference and Julia calculations agree within `5e-8` Å for RMSD, RMSF,
 and the selected distance series. For 1J7T at a 5 Å cutoff, both implementations
 report 356 atom-pair contacts, 88 contacting non-ligand atoms, 18 contacting
 residues, and a minimum distance of approximately 2.51381 Å.
+
+## Independent Biopython SASA reference
+
+The checked-in reference was generated with Biopython 1.88 and NumPy 2.1.3
+from the SHA-256-pinned controlled PDB fixture. Biopython and this package use
+the same 1.4 Å probe, 960-point Shrake–Rupley sampling, and element radii. All
+14 per-atom SASA values and the 548.7260452198121 Å² total agree to
+floating-point precision.
+
+Reproduce the reference in a separate Python environment:
+
+```bash
+python -m venv .validation-venv
+.validation-venv/bin/pip install 'biopython==1.88' 'numpy==2.1.3'
+.validation-venv/bin/python validation/generate_biopython_sasa_reference.py \
+  test/fixtures/synthetic.pdb
+```
+
+This controlled agreement validates implementation and convention matching. It
+does not establish accuracy for incomplete experimental models or substitute
+for sensitivity analysis over radii, protonation, probe radius, and sampling.
 
 ## Full-ribosome result
 

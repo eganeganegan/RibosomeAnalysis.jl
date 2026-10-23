@@ -9,6 +9,7 @@ import RibosomeAnalysis:
     plot_pca,
     plot_rmsd,
     plot_rmsf,
+    plot_residue_sasa,
     plot_state_ensemble,
     plot_state_metric
 
@@ -238,6 +239,54 @@ function plot_state_ensemble(
             whiskerwidth = 10,
         )
     end
+    _save_figure(figure, path)
+end
+
+function plot_residue_sasa(
+    residues,
+    path::AbstractString;
+    title = "Residue solvent-accessible surface area",
+)
+    required = Set((
+        :chain_id,
+        :residue_number,
+        :insertion_code,
+        :residue_name,
+        :sasa_angstrom2,
+    ))
+    missing_columns = sort!(collect(setdiff(required, Set(propertynames(residues)))))
+    isempty(missing_columns) || throw(
+        ArgumentError(
+            "residue SASA table is missing required column(s): " *
+            join(string.(missing_columns), ", "),
+        ),
+    )
+    size(residues, 1) > 0 || throw(ArgumentError("residue SASA table is empty"))
+    values = Float64.(residues[!, :sasa_angstrom2])
+    all(isfinite, values) && all(>=(0), values) ||
+        throw(ArgumentError("residue SASA values must be finite and non-negative"))
+    labels = [
+        string(
+            residues[row, :chain_id],
+            ":",
+            residues[row, :residue_number],
+            strip(string(residues[row, :insertion_code])),
+            " ",
+            residues[row, :residue_name],
+        ) for row in axes(residues, 1)
+    ]
+    positions = collect(eachindex(values))
+    figure = Figure(size = (max(850, 95 * length(values)), 575))
+    axis = Axis(
+        figure[1, 1],
+        xlabel = "Residue",
+        ylabel = "SASA (Å²)",
+        title = string(title),
+        xticks = (positions, labels),
+        xticklabelrotation = pi / 4,
+    )
+    xlims!(axis, 0.5, length(values) + 0.5)
+    barplot!(axis, positions, values; color = :steelblue)
     _save_figure(figure, path)
 end
 

@@ -46,6 +46,8 @@ ligand = select_ligand(structure; residue_name="PAR", chain_id="L",
                        residue_number=100)
 site = identify_binding_site(structure, ligand; cutoff=5.0)
 contacts = atomic_contacts(structure, ligand; cutoff=4.0)
+site_sasa = residue_sasa(structure; atom_indices=unique(vcat(site.residue_atom_indices...)))
+ligand_exposure = ligand_accessibility(structure, ligand)
 ```
 
 Use mmCIF for ribosomes when possible. Both author and label chain/residue
@@ -61,6 +63,7 @@ julia --project=. scripts/analyze_structure.jl \
 julia --project=. scripts/analyze_binding_site.jl \
   --structure structure.cif --ligand ACTUAL_CCD_CODE \
   --ligand-chain L --ligand-residue 123 --cutoff 5.0 \
+  --probe-radius 1.4 --sphere-points 960 \
   --output results/site-run
 
 julia --project=. scripts/compare_structures.jl \
@@ -88,6 +91,8 @@ are not silently overwritten.
 - RNA, protein, chain, residue, ligand, and coordinate selections.
 - Explicit and metadata-assisted antibiotic identification with user CSV maps.
 - KD-tree binding sites and atom contacts at arbitrary Angstrom cutoffs.
+- Deterministic Shrake–Rupley atom/residue SASA, ligand solvent exposure, and
+  two-group interface burial with explicit radii and sampling parameters.
 - Explicit-topology hydrogen-bond geometry, explicit-group ionic/aromatic
   geometry, and candidate metal-mediated geometry.
 - Sequence-aware residue matching, explicit chain maps, Kabsch fitting, RMSD,
@@ -107,7 +112,7 @@ are not silently overwritten.
   minimum-distance summaries.
 - Optional CairoMakie PNG/SVG/PDF plots for trajectories, contacts, distances,
   clustering, binding-site comparisons, state metrics, and replica-aware state
-  uncertainty, plus PyMOL/ChimeraX selection exports.
+  uncertainty and residue SASA, plus PyMOL/ChimeraX selection exports.
 
 See the [hosted documentation](https://eganeganegan.github.io/RibosomeAnalysis.jl/stable/),
 [methodology](docs/src/methodology.md), [validation](docs/src/validation.md), and
@@ -117,9 +122,10 @@ before interpreting results.
 ## Validation
 
 The validation suite includes independently generated MDAnalysis reference
-values and optional integration checks against public RCSB PDB entries 1J7T
-and 4V7U. Public structures are downloaded separately and verified by SHA-256,
-so core tests remain offline and lightweight:
+values, a checked-in Biopython Shrake–Rupley SASA reference, and optional
+integration checks against public RCSB PDB entries 1J7T and 4V7U. Public
+structures are downloaded separately and verified by SHA-256, so core tests
+remain offline and lightweight:
 
 ```bash
 julia --project=. validation/download_public_structures.jl validation/data

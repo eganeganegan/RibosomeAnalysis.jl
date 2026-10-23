@@ -30,6 +30,7 @@ include("binding/ligands.jl")
 include("binding/sites.jl")
 include("interactions/interactions.jl")
 include("geometry/descriptors.jl")
+include("geometry/accessibility.jl")
 include("alignment/alignment.jl")
 include("dynamics/trajectories.jl")
 include("statistics/ensemble.jl")
@@ -77,7 +78,12 @@ export centroid,
     spatial_extent,
     pairwise_distances,
     local_contact_density,
-    geometry_descriptors
+    geometry_descriptors,
+    default_vdw_radii,
+    atomic_sasa,
+    residue_sasa,
+    ligand_accessibility,
+    interface_buried_surface_area
 export kabsch, apply_transform, rmsd, match_residues, align_structures
 export trajectory_rmsd,
     trajectory_rmsf,
@@ -111,7 +117,8 @@ export plot_rmsd,
     plot_cluster_populations,
     plot_binding_site_comparison,
     plot_state_metric,
-    plot_state_ensemble
+    plot_state_ensemble,
+    plot_residue_sasa
 export prepare_results, write_metadata, write_table, write_summary
 export compare_binding_sites, compare_states
 
