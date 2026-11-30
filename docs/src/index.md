@@ -26,6 +26,8 @@ binding sites, contacts, comparisons, trajectory analysis, result provenance,
 and error handling. Separately runnable public-data checks use checksum-pinned
 RCSB entries 1J7T and 4V7U. Independent MDAnalysis 2.10.0 reference values are
 checked for RMSD, RMSF, distances, and the 1J7T contact set.
+Biopython 1.88 independently reproduces the controlled per-atom and total
+Shrake–Rupley solvent-accessibility values.
 
 See [Validation](validation.md#functionality-requiring-further-validation) for
 functionality that still requires production-scale cross-validation.

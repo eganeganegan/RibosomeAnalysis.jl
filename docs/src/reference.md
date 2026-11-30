@@ -63,6 +63,11 @@ spatial_extent
 pairwise_distances
 local_contact_density
 geometry_descriptors
+default_vdw_radii
+atomic_sasa
+residue_sasa
+ligand_accessibility
+interface_buried_surface_area
 compare_binding_sites
 ```
 
@@ -108,6 +113,7 @@ plot_cluster_populations
 plot_binding_site_comparison
 plot_state_metric
 plot_state_ensemble
+plot_residue_sasa
 prepare_results
 write_metadata
 write_summary

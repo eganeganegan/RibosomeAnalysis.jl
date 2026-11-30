@@ -10,6 +10,7 @@
         comparison_path = joinpath(directory, "comparison.png")
         states_path = joinpath(directory, "states.svg")
         ensemble_path = joinpath(directory, "ensemble.png")
+        sasa_path = joinpath(directory, "sasa.pdf")
 
         @test plot_rmsd(0.0:1.0:2.0, [0.0, 0.2, 0.1], rmsd_path) == rmsd_path
         @test plot_rmsf(1:3, [0.1, 0.3, 0.2], rmsf_path) == rmsf_path
@@ -44,6 +45,14 @@
             ensemble_path;
             ylabel = "Minimum distance (Å)",
         ) == ensemble_path
+        residue_accessibility = DataFrame(
+            chain_id = ["A", "B"],
+            residue_number = [1, 2],
+            insertion_code = [" ", "A"],
+            residue_name = ["G", "LYS"],
+            sasa_angstrom2 = [42.0, 18.5],
+        )
+        @test plot_residue_sasa(residue_accessibility, sasa_path) == sasa_path
         @test all(
             isfile,
             (
@@ -56,6 +65,7 @@
                 comparison_path,
                 states_path,
                 ensemble_path,
+                sasa_path,
             ),
         )
         @test_throws ArgumentError plot_rmsd(
@@ -70,5 +80,16 @@
             select(ensemble, Not(:lower)),
             ensemble_path,
         )
+        @test_throws ArgumentError plot_residue_sasa(
+            select(residue_accessibility, Not(:sasa_angstrom2)),
+            sasa_path,
+        )
+        @test_throws ArgumentError plot_residue_sasa(
+            residue_accessibility[1:0, :],
+            sasa_path,
+        )
+        invalid_accessibility = copy(residue_accessibility)
+        invalid_accessibility.sasa_angstrom2[1] = -1.0
+        @test_throws ArgumentError plot_residue_sasa(invalid_accessibility, sasa_path)
     end
 end

@@ -6,7 +6,8 @@ The top-level `RibosomeAnalysis` module includes focused source files:
 - `io`: BioStructures-backed parsing and reproducible result serialization.
 - `binding`: ligand metadata and KD-tree site detection.
 - `interactions`: atomic, hydrogen-bond, ionic, aromatic, and metal geometry.
-- `geometry`: site descriptors without unsupported pocket-volume claims.
+- `geometry`: site descriptors and Shrake–Rupley solvent accessibility without
+  unsupported pocket-volume or affinity claims.
 - `alignment`: sequence correspondence and Kabsch rigid-body fitting.
 - `dynamics`: unit-aware trajectory observables, PCA, and clustering.
 - `statistics`: independent and correlated-sample uncertainty methods.

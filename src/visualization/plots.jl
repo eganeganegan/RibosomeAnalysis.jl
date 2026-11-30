@@ -88,3 +88,13 @@ intervals when available. Install and load `CairoMakie` before calling this
 optional plotting function.
 """
 plot_state_ensemble(args...; kwargs...) = _plotting_unavailable(:plot_state_ensemble)
+
+"""
+    plot_residue_sasa(residues, path;
+                      title="Residue solvent-accessible surface area")
+
+Plot absolute residue SASA values in square Angstrom from a `residue_sasa`
+table. Install and load `CairoMakie` before calling this optional plotting
+function.
+"""
+plot_residue_sasa(args...; kwargs...) = _plotting_unavailable(:plot_residue_sasa)
