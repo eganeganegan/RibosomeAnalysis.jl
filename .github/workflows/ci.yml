@@ -46,6 +46,7 @@ jobs:
           julia --project=. examples/comparison_analysis.jl
           julia --project=. examples/state_comparison.jl
           julia --project=. examples/state_ensemble_analysis.jl
+          julia --project=. examples/solvent_accessibility.jl
 
   formatting:
     runs-on: ubuntu-latest

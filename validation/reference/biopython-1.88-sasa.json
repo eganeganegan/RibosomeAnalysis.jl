@@ -1,0 +1,25 @@
+{
+  "biopython_version": "1.88",
+  "numpy_version": "2.1.3",
+  "algorithm": "Bio.PDB.SASA.ShrakeRupley",
+  "input_sha256": "efa8fd448528ecb6961eb65e9eeb2dc0d36354d997d39529ca3bd3c2ebe500d3",
+  "probe_radius_angstrom": 1.4,
+  "sphere_points": 960,
+  "total_sasa_angstrom2": 548.7260452198121,
+  "atoms": [
+    {"serial_number": 1, "element": "P", "sasa_angstrom2": 85.3842995343658},
+    {"serial_number": 2, "element": "O", "sasa_angstrom2": 7.701111735450802},
+    {"serial_number": 3, "element": "C", "sasa_angstrom2": 10.440952284511775},
+    {"serial_number": 4, "element": "C", "sasa_angstrom2": 25.787894196685713},
+    {"serial_number": 5, "element": "O", "sasa_angstrom2": 20.31307733118907},
+    {"serial_number": 6, "element": "N", "sasa_angstrom2": 19.593458881970044},
+    {"serial_number": 7, "element": "C", "sasa_angstrom2": 27.800607890085573},
+    {"serial_number": 8, "element": "C", "sasa_angstrom2": 70.44497926899511},
+    {"serial_number": 9, "element": "N", "sasa_angstrom2": 44.1991979430487},
+    {"serial_number": 10, "element": "C", "sasa_angstrom2": 11.447309131211705},
+    {"serial_number": 11, "element": "O", "sasa_angstrom2": 10.268148980601069},
+    {"serial_number": 12, "element": "N", "sasa_angstrom2": 32.92156754005432},
+    {"serial_number": 13, "element": "MG", "sasa_angstrom2": 75.27753809537045},
+    {"serial_number": 14, "element": "O", "sasa_angstrom2": 107.14590240627203}
+  ]
+}

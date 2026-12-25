@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.4.0 - 2026-10-23
+
+- Add deterministic Shrake–Rupley solvent-accessible surface area (SASA) for
+  atoms and residues with explicit radii, probe radius, sampling density, and
+  hydrogen handling.
+- Add ligand solvent exposure, buried SASA fractions, and two-group interface
+  burial with explicit geometric interpretation boundaries.
+- Add binding-site CLI SASA tables, provenance parameters, summary values, and
+  an optional residue-SASA figure.
+- Cross-validate per-atom and total SASA against Biopython 1.88 on the
+  controlled fixture to floating-point precision.
+- Add analytic single-sphere and overlapping-sphere tests, controlled examples,
+  documentation, and performance smoke benchmarks.
+
+This release adds APIs and output tables without intentionally breaking the
+v0.3.0 API. SASA and burial are geometric solvent-exposure measures; they are
+not pocket volumes, binding affinities, free energies, or efficacy estimates.
+
 ## 0.3.0 - 2026-10-17
 
 - Add residue-level trajectory contact fingerprints with per-residue contact

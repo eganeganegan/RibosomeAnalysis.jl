@@ -35,12 +35,25 @@ never the sole basis for correspondence. Identical chain IDs are an automatic
 convenience, not evidence of homology. Cross-species homology and modified
 residue equivalence need external biological validation.
 
-## Geometry
+## Geometry and solvent accessibility
 
 Centroid, radius of gyration, axis-aligned extent, pairwise-distance summaries,
 and local contact density describe selected coordinates. These are not an
-experimentally validated pocket volume, solvent accessibility, affinity, or
-free energy.
+experimentally validated pocket volume, affinity, or free energy.
+
+Solvent-accessible surface area (SASA) uses deterministic Shrake–Rupley point
+sampling on each probe-inflated atomic sphere. The default water-like probe
+radius is 1.4 Å and the default resolution is 960 golden-spiral points per
+atom. Element-based van der Waals radii follow the Bondi/Mantina values used by
+Biopython's Shrake–Rupley implementation. Unknown elements are rejected unless
+the caller supplies a radius. Absolute residue SASA is the sum of its atomic
+areas. Ligand burial compares isolated-ligand SASA with ligand SASA in the
+selected structural context.
+
+SASA depends on atom completeness, alternate-location/model selection,
+hydrogen convention, atomic radii, probe radius, and sampling density. It is a
+geometric solvent-exposure measure, not a pocket volume, binding affinity,
+free-energy estimate, or experimental solvent-occupancy measurement.
 
 ## Dynamics and statistics
 

@@ -86,6 +86,8 @@ end
             isfile,
             (
                 joinpath(binding_output, "tables", "atomic_contacts.csv"),
+                joinpath(binding_output, "tables", "binding_site_atomic_sasa.csv"),
+                joinpath(binding_output, "tables", "binding_site_residue_sasa.csv"),
                 joinpath(binding_output, "structures", "binding_site.pml"),
                 joinpath(binding_output, "structures", "binding_site.cxc"),
             ),
@@ -193,6 +195,7 @@ end
         plot_binding_site_comparison,
         plot_state_metric,
         plot_state_ensemble,
+        plot_residue_sasa,
     )
         failed_as_expected = false
         try

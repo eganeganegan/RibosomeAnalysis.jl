@@ -13,6 +13,8 @@ complete scientific validation.
   polymer-incompatible chain mappings and unrecognized residue identities.
 - Centroid, radius of gyration, extent, contact density, and pairwise counts for
   analytic coordinate sets.
+- Shrake–Rupley SASA for an isolated sphere and two analytically overlapping
+  equal spheres, residue aggregation, ligand burial, and interface burial.
 - Explicit-hydrogen 180° D–H–A geometry.
 - Nanometer-to-Angstrom conversion (factor 10).
 - RMSD invariance to rigid rotation/translation, RMSF non-negativity, contact
@@ -33,6 +35,12 @@ complete scientific validation.
 Structure parsing is delegated to BioStructures.jl 4.9.0, whose current API is
 used directly. Atom counts are checked independently through the BioStructures
 API in the public-data validation suite.
+
+Biopython 1.88 independently calculated Shrake–Rupley SASA for every atom in
+the 14-atom controlled fixture using the same 1.4 Å probe, 960 sphere points,
+and element radii. Per-atom values and the 548.7260452198121 Å² total agree with
+the Julia implementation to floating-point precision. The checked-in reference
+records the fixture SHA-256, Biopython/NumPy versions, and calculation settings.
 
 MDAnalysis 2.10.0 independently reproduced RMSD, aligned RMSF, and distance
 values for a deterministic analytic trajectory. The maximum observed difference
@@ -78,7 +86,10 @@ than bundled.
   different component identifiers.
 - Functional-state assignment from coordinates; state metadata remains
   explicitly user supplied.
-- Solvent-accessibility and pocket-occupancy algorithms (not implemented).
+- Production-scale SASA validation across experimentally determined ribosome
+  structures, alternate-location policies, missing atoms, protonation states,
+  and force-field-specific radius classifiers. Pocket volume and solvent
+  occupancy are not implemented.
 - Time-lagged dimensionality reduction (not implemented).
 - Interactive molecular rendering (exports are provided instead).
 - Independent reproduction of publication figures from a real public ribosome
