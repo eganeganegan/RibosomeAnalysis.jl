@@ -24,7 +24,7 @@ the user and are not inferred from coordinates.
 The offline test suite covers numerical kernels, structure parsing, selections,
 binding sites, contacts, comparisons, trajectory analysis, result provenance,
 and error handling. Separately runnable public-data checks use checksum-pinned
-RCSB entries 1J7T and 4V7U. Independent MDAnalysis 2.10.0 reference values are
+RCSB entries 1J7T, 4V7U, 4V6F, 7K00 and 3J9W. Independent MDAnalysis 2.10.0 reference values are
 checked for RMSD, RMSF, distances, and the 1J7T contact set.
 Biopython 1.88 independently reproduces the controlled per-atom and total
 Shrake–Rupley solvent-accessibility values.

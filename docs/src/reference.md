@@ -27,6 +27,18 @@ residue_records
 chain_records
 ```
 
+## Ribosomal components and numbering
+
+```@docs
+RibosomeComponent
+identify_ribosome_components
+ecoli_rrna_reference
+RrnaAlignment
+rfam_alignment
+map_rrna_positions
+ribosome_landmarks
+```
+
 ## Ligands, sites, and interactions
 
 ```@docs

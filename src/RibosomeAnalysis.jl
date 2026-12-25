@@ -32,6 +32,9 @@ include("interactions/interactions.jl")
 include("geometry/descriptors.jl")
 include("geometry/accessibility.jl")
 include("alignment/alignment.jl")
+include("ribosome/components.jl")
+include("ribosome/rrna_alignment.jl")
+include("ribosome/numbering.jl")
 include("dynamics/trajectories.jl")
 include("statistics/ensemble.jl")
 include("visualization/plots.jl")
@@ -85,6 +88,13 @@ export centroid,
     ligand_accessibility,
     interface_buried_surface_area
 export kabsch, apply_transform, rmsd, match_residues, align_structures
+export RibosomeComponent,
+    RrnaAlignment,
+    rfam_alignment,
+    identify_ribosome_components,
+    ecoli_rrna_reference,
+    map_rrna_positions,
+    ribosome_landmarks
 export trajectory_rmsd,
     trajectory_rmsf,
     residue_rmsf,

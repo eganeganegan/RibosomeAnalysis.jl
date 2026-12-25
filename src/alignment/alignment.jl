@@ -62,7 +62,7 @@ function rmsd(reference::AbstractMatrix, target::AbstractMatrix; superimpose::Bo
     end
 end
 
-function _needleman_wunsch(
+function _alignment_trace(
     a::AbstractVector,
     b::AbstractVector;
     match = 2,
@@ -70,33 +70,40 @@ function _needleman_wunsch(
     gap = -2,
 )
     n, m = length(a), length(b)
-    score = zeros(Int, n + 1, m + 1)
-    trace = zeros(Int8, n + 1, m + 1) # 1 diagonal, 2 up, 3 left
-    for i = 1:n
-        score[i+1, 1] = i * gap
-        trace[i+1, 1] = 2
-    end
+    # Store all optimal predecessors. The standard fit still takes the first
+    # one, while residue numbering can flag equally scoring alternatives.
+    previous = [i * gap for i = 0:n]
+    current = similar(previous)
+    trace = zeros(UInt8, n + 1, m + 1) # bits 1 diagonal, 2 up, 4 left
+    trace[2:end, 1] .= 2
+    trace[1, 2:end] .= 4
     for j = 1:m
-        score[1, j+1] = j * gap
-        trace[1, j+1] = 3
+        current[1] = j * gap
+        for i = 1:n
+            diagonal = previous[i] + (a[i] == b[j] ? match : mismatch)
+            up = current[i] + gap
+            left = previous[i+1] + gap
+            best = max(diagonal, up, left)
+            current[i+1] = best
+            trace[i+1, j+1] =
+                (best == diagonal ? 1 : 0) | (best == up ? 2 : 0) | (best == left ? 4 : 0)
+        end
+        previous, current = current, previous
     end
-    for i = 1:n, j = 1:m
-        diagonal = score[i, j] + (a[i] == b[j] ? match : mismatch)
-        up = score[i, j+1] + gap
-        left = score[i+1, j] + gap
-        best = max(diagonal, up, left)
-        score[i+1, j+1] = best
-        trace[i+1, j+1] = best == diagonal ? 1 : (best == up ? 2 : 3)
-    end
+    trace
+end
+
+function _needleman_wunsch(a::AbstractVector, b::AbstractVector; kwargs...)
+    trace = _alignment_trace(a, b; kwargs...)
     pairs = Tuple{Int,Int}[]
-    i, j = n, m
+    i, j = length(a), length(b)
     while i > 0 || j > 0
         direction = trace[i+1, j+1]
-        if direction == 1
+        if direction & 1 != 0
             push!(pairs, (i, j))
             i -= 1
             j -= 1
-        elseif direction == 2
+        elseif direction & 2 != 0
             i -= 1
         else
             j -= 1
