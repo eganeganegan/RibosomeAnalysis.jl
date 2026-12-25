@@ -18,3 +18,24 @@ description = "E. coli 70S ribosome bound to erythromycin"
 filename = "4V7U.cif.gz"
 url = "https://files.rcsb.org/download/4V7U.cif.gz"
 sha256 = "2bbb84056ce9d0407400767093651ca1bb34ec0d36fb9cbf56e40048fcef1715"
+
+[structures."4V6F_cif"]
+accession = "4V6F"
+description = "T. thermophilus 70S elongation complex with tRNAs and mRNA"
+filename = "4V6F.cif.gz"
+url = "https://files.rcsb.org/download/4V6F.cif.gz"
+sha256 = "362c9357ce554b181d9d41d4d2f98a0ed2c9f19c4822ca87b91e28377fba0d8a"
+
+[structures."7K00_cif"]
+accession = "7K00"
+description = "E. coli 70S ribosome with tRNAs, mRNA and paromomycin"
+filename = "7K00.cif.gz"
+url = "https://files.rcsb.org/download/7K00.cif.gz"
+sha256 = "8d8b9af7a1c32db8c01782fa3c9a5f08643f3ea596c744fc0a14684fd140209e"
+
+[structures."3J9W_cif"]
+accession = "3J9W"
+description = "B. subtilis MifM-stalled 70S ribosome"
+filename = "3J9W.cif.gz"
+url = "https://files.rcsb.org/download/3J9W.cif.gz"
+sha256 = "b539a0c5c0e1bbc135ed239697067c9d1d7a58275d5e2b987d9c1e9c53e3d10a"

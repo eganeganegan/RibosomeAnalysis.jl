@@ -20,6 +20,66 @@ competition, and interaction energy remain unresolved. Ionic and aromatic
 analysis accepts explicit chemical groups rather than guessing them from atom
 names. Metal-mediated results are candidate geometries, not coordination bonds.
 
+## Ribosome identification and reference numbering
+
+The mmCIF reader joins `_struct_asym` with `_entity_poly` and `_entity`.
+Each model and author/label chain pair is handled independently. The
+classifier uses the polymer type and deposited names for 16S, 23S and 5S
+rRNA, transfer RNA, messenger RNA and ribosomal proteins. An annotated
+ribosomal protein with a recognizable subunit name or S/L designation
+receives a small or large subunit label. A translation factor remains an
+other protein. The procedure preserves the deposited descriptions and
+records the evidence for each assignment.
+
+Without a specific RNA annotation, the fallback compares distinct,
+non-overlapping 12-base words with the three reference sequences. It requires
+at least 60 bases, at least four matching words and matches covering at
+least 15% of the complete 12-base blocks. The query may be at most 1.3 times
+the reference length. A unique candidate receives `:sequence` evidence.
+These screening thresholds are heuristic. Unannotated short RNA, tRNA,
+mRNA and protein chains may remain unresolved. The procedure does not
+infer tRNA site occupancy or a translation state.
+
+The reference is [GenBank J01695.2](https://www.ncbi.nlm.nih.gov/nuccore/J01695.2),
+the *E. coli* rrnB operon. The bundled FASTA uses the annotated 1-based
+intervals 1268–2809 (16S), 3250–6153 (23S) and 6246–6365 (5S), with T
+converted to U. Numbering starts at 1 within each mature rRNA. The mapping
+uses the canonical polymer sequence and label sequence positions when
+available. Otherwise it aligns the observed residues in author-number and
+insertion-code order. The latter cannot distinguish unmodeled bases from
+sequence deletions. Unknown bases are represented by N.
+
+For the bundled sequences, the mapper uses the curated RNA secondary
+structure models [RF00177](https://rfam.org/family/RF00177) for bacterial
+16S, [RF02541](https://rfam.org/family/RF02541) for bacterial 23S and
+[RF00001](https://rfam.org/family/RF00001) for 5S. Infernal 1.1.5
+`cmalign` aligns the complete sequences to each covariance model. The
+model scores nucleotide identity and paired positions in the Rfam seed
+alignment. The resulting correspondence describes shared model columns.
+It does not establish a 3D superposition.
+
+The mapper counts consensus columns in the Stockholm `RF` annotation
+from 1, including deletions. It skips insertions (`.`) and local-end
+emissions (`~`) when counting model positions. These columns still advance
+each sequence's own index wherever a nucleotide is present. An rrnB base
+in either type of column receives `:insertion` because the model supplies
+no shared position. Query gaps beyond the first or last query base are
+reported as `:outside_coverage`. The same rule applies when a user supplies
+an alignment produced by `rfam_alignment`.
+
+For an exact rrnB sequence or a sequence without a bundled alignment,
+global alignment scores a match +2, mismatch −1 and gap −2 per base.
+The mapper follows every optimal predecessor and reports a position only
+when all optimal paths agree. A unique alignment can still be biologically
+wrong, particularly in divergent regions. Check local conservation and
+structure before using a correspondence in a cross-species analysis.
+
+The landmark table uses three [decoding-center](https://pmc.ncbi.nlm.nih.gov/articles/PMC4974054/)
+positions (G530, A1492, A1493), three [peptidyl transferase center](https://pmc.ncbi.nlm.nih.gov/articles/PMC19869/)
+positions (A2451, U2506, U2585), and two [macrolide-site](https://pmc.ncbi.nlm.nih.gov/articles/PMC538896/)
+positions in the exit tunnel (A2058, A2059). These are selected nucleotide
+anchors. A complete tunnel path requires additional geometric analysis.
+
 ## Alignment and RMSD
 
 Needleman–Wunsch sequence alignment establishes candidate residue

@@ -17,5 +17,5 @@ using `@JuliaRegistrator register`. TagBot is configured for future registered
 versions. The v0.1.0 tag and release were created manually before initial
 registry submission.
 
-The scheduled public-data workflow periodically re-runs the RCSB 1J7T and 4V7U
+The scheduled public-data workflow periodically re-runs the RCSB 1J7T, 4V7U, 4V6F, 7K00 and 3J9W
 checks without committing downloaded structures.

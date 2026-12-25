@@ -30,6 +30,51 @@ function _cif_column(cif, name::String, n::Int; default = missing)
     end
 end
 
+function _mmcif_polymers(cif)
+    # A label asym ID identifies a polymer instance. An author chain can also
+    # contain non-polymer entities, including waters, ions and ligands.
+    fields = (
+        "_entity_poly.entity_id",
+        "_entity_poly.type",
+        "_struct_asym.id",
+        "_struct_asym.entity_id",
+    )
+    all(name -> haskey(cif, name), fields) || return Dict{String,NamedTuple}()
+    entity_ids = cif["_entity_poly.entity_id"]
+    types = _cif_column(cif, "_entity_poly.type", length(entity_ids); default = "")
+    sequences = _cif_column(
+        cif,
+        "_entity_poly.pdbx_seq_one_letter_code_can",
+        length(entity_ids);
+        default = "",
+    )
+    descriptions = Dict{String,String}()
+    if haskey(cif, "_entity.id")
+        ids = cif["_entity.id"]
+        names = _cif_column(cif, "_entity.pdbx_description", length(ids); default = "")
+        for (id, name) in zip(ids, names)
+            descriptions[id] = name in (".", "?") ? "" : name
+        end
+    end
+    entities = Dict{String,NamedTuple}()
+    for (id, kind, sequence) in zip(entity_ids, types, sequences)
+        canonical = uppercase(join(split(sequence)))
+        entities[id] = (;
+            entity_id = id,
+            description = get(descriptions, id, ""),
+            polymer_type = kind,
+            sequence = canonical in (".", "?") ? "" : canonical,
+        )
+    end
+    labels = cif["_struct_asym.id"]
+    entity_for_label =
+        _cif_column(cif, "_struct_asym.entity_id", length(labels); default = "")
+    Dict{String,NamedTuple}(
+        label => entities[id] for
+        (label, id) in zip(labels, entity_for_label) if haskey(entities, id)
+    )
+end
+
 """Read author/label identifiers directly from mmCIF without replacing either namespace."""
 function _mmcif_identifiers(path::AbstractString; gzip::Bool = false)
     cif = BioStructures.MMCIFDict(path; gzip = gzip)
@@ -39,7 +84,6 @@ function _mmcif_identifiers(path::AbstractString; gzip::Bool = false)
         Any[]
     end
     n = length(ids)
-    n == 0 && return Dict{Int,NamedTuple}()
     auth_chain = _cif_column(cif, "_atom_site.auth_asym_id", n)
     label_chain = _cif_column(cif, "_atom_site.label_asym_id", n)
     auth_seq = _cif_column(cif, "_atom_site.auth_seq_id", n)
@@ -57,7 +101,7 @@ function _mmcif_identifiers(path::AbstractString; gzip::Bool = false)
             label_number = _parse_int_or_missing(label_seq[i]),
         )
     end
-    out
+    out, _mmcif_polymers(cif)
 end
 
 """
@@ -98,8 +142,9 @@ function load_structure(path::AbstractString; identifier::AbstractString = basen
         )
     end
     raw_atoms = BioStructures.collectatoms(raw; expand_disordered = true)
-    cif_ids =
-        format === :mmcif ? _mmcif_identifiers(path; gzip = gzip) : Dict{Int,NamedTuple}()
+    cif_ids, polymers =
+        format === :mmcif ? _mmcif_identifiers(path; gzip = gzip) :
+        (Dict{Int,NamedTuple}(), Dict{String,NamedTuple}())
     atoms = Vector{AtomRecord}(undef, length(raw_atoms))
     for (i, atom) in enumerate(raw_atoms)
         serial = BioStructures.serial(atom)
@@ -140,6 +185,7 @@ function load_structure(path::AbstractString; identifier::AbstractString = basen
     annotations = Dict{String,Any}(
         "compressed" => gzip,
         "author_and_label_ids_retained" => format === :mmcif,
+        "polymers_by_label" => polymers,
     )
     meta = StructureMetadata(
         string(identifier),

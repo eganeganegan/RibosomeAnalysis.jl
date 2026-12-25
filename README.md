@@ -89,6 +89,8 @@ are not silently overwritten.
   hetero atoms, alternate locations, occupancies, B factors, and mmCIF
   author/label identifiers.
 - RNA, protein, chain, residue, ligand, and coordinate selections.
+- Ribosome component identification from mmCIF annotations, Rfam-guided
+  mapping to *E. coli* rrnB positions and selected functional landmarks.
 - Explicit and metadata-assisted antibiotic identification with user CSV maps.
 - KD-tree binding sites and atom contacts at arbitrary Angstrom cutoffs.
 - Deterministic Shrake–Rupley atom/residue SASA, ligand solvent exposure, and
@@ -123,7 +125,7 @@ before interpreting results.
 
 The validation suite includes independently generated MDAnalysis reference
 values, a checked-in Biopython Shrake–Rupley SASA reference, and optional
-integration checks against public RCSB PDB entries 1J7T and 4V7U. Public
+integration checks against public RCSB PDB entries 1J7T, 4V7U, 4V6F, 7K00 and 3J9W. Public
 structures are downloaded separately and verified by SHA-256, so core tests
 remain offline and lightweight:
 

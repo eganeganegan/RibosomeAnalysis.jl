@@ -11,6 +11,8 @@ complete scientific validation.
 - Kabsch recovery of a known rotation/translation and near-zero fitted RMSD.
 - Conservative residue correspondence for missing, duplicated, and
   polymer-incompatible chain mappings and unrecognized residue identities.
+- Component identification across models and label chains, including shared
+  author IDs, insertion codes, substitutions, gaps and ambiguous alignments.
 - Centroid, radius of gyration, extent, contact density, and pairwise counts for
   analytic coordinate sets.
 - Shrake–Rupley SASA for an isolated sphere and two analytically overlapping
@@ -69,6 +71,76 @@ At 5 Å it reported 283 atom-pair contacts, 96 contacting atoms, and 12 contacti
 residues. The input SHA-256 checksums and exact acquisition URLs are recorded in
 `validation/public_structures.toml`; the data are downloaded separately rather
 than bundled.
+
+### Ribosome identification and numbering
+
+The public-data suite checks the deposited polymer identities in 4V7U,
+[4V6F](https://www.rcsb.org/structure/4V6F) and
+[7K00](https://www.rcsb.org/structure/7K00). In 4V7U it identifies six rRNA
+chains and 98 ribosomal protein chains. In 4V6F it identifies six rRNA
+chains, 100 ribosomal protein chains, six tRNAs and two mRNAs. For both
+*T. thermophilus* copies, the eight landmarks agree with the deposited
+author numbering. For example, 23S A2451 maps to label positions 2461 and
+2464 in the two copies. In 7K00 the mapper distinguishes an unobserved
+16S residue, an unknown canonical base at 23S position 1915 and modified
+2MA at position 2503.
+
+The Rfam alignment check reproduces the bundled mappings with Infernal
+1.1.5 for all 15 rRNA chains across the three deposits. The table compares
+the default mapping with global sequence alignment for 4V6F. The final
+column counts positions that were ambiguous under sequence alignment and
+now have a query sequence position.
+
+| Chain | RNA | Assigned by Rfam | Ambiguous by sequence | Newly assigned |
+|:--|:--|--:|--:|--:|
+| BA | 16S | 1493 / 1542 | 291 | 260 |
+| CA | 16S | 1492 / 1542 | 296 | 264 |
+| AA | 23S | 2831 / 2904 | 603 | 569 |
+| DA | 23S | 2834 / 2904 | 594 | 567 |
+| AB | 5S | 116 / 120 | 33 | 32 |
+| DB | 5S | 116 / 120 | 33 | 32 |
+
+The [RNA 3D Hub correspondence service](https://www.bgsu.edu/research/rna/APIs.html)
+provides a second Rfam-based comparison using observed 7K00 and 4V6F
+residues. The check resolves author IDs, names and insertion codes to label
+positions before comparison. All 8,554 shared consensus assignments agree.
+For each 23S copy, the service also assigns positions 1205, 2794 and 2797.
+The full-sequence model puts those rrnB bases in insertion columns and the
+mapper leaves them unassigned. Both methods use Rfam, so agreement measures
+reproducibility across inputs and does not independently validate 3D equivalence.
+
+### Independent 3D comparison in a third species
+
+The [Bacillus subtilis 3J9W deposit](https://www.rcsb.org/structure/3J9W)
+is outside the bundled alignments. We ran `rfam_alignment` with the local
+models on all three canonical RNA sequences. Independently,
+[US-align](https://github.com/pylelab/USalign) superposed each 7K00 chain
+on its 3J9W counterpart using one C3′ coordinate per modeled residue.
+The input traces use consecutive indices and a single artificial base
+identity. US-align receives no sequence or Rfam correspondence. The script
+restores the deposited label indices after alignment and verifies the
+7K00 reference offsets against rrnB.
+
+| RNA | 3J9W author / label chain | US-align pairs | C3′ RMSD (Å) | Rfam agreement on shared positions |
+|:--|:--|--:|--:|--:|
+| 16S | AA / A | 1508 | 1.94 | 1432 / 1485 |
+| 23S | BA / GA | 2716 | 1.71 | 2595 / 2689 |
+| 5S | BB / HA | 112 | 1.37 | 112 / 112 |
+
+Shared positions have an assignment from both methods. On the smaller
+set of 3,516 positions assigned by all three methods, Rfam agrees with
+US-align at 3,456 positions and global sequence alignment at 3,329.
+The two alignments agree on all eight functional landmarks. For example,
+16S A1492 maps to label position 1502 and 23S A2058 maps to 2087.
+
+The 147 differences include a run at 23S positions 1445–1480. Near a
+16S insertion, rrnB positions 184 and 185 map to 190 and 191 by Rfam
+and 183 and 184 by US-align. A single rigid fit can favor a different
+register in a flexible or divergent region. The comparison measures
+agreement with a coordinate-based alignment. Local inspection is needed
+to establish equivalence at disputed sites. The
+[validation script](https://github.com/eganeganegan/RibosomeAnalysis.jl/blob/main/validation/validate_rrna_3d.jl)
+prints each disagreement with both label positions.
 
 ## Functionality requiring further validation
 

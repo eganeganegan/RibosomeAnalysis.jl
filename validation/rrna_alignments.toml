@@ -1,0 +1,24 @@
+# Rfam models and RNA 3D Hub correspondence exports for the same chains.
+[RF00177]
+kind = "rRNA_16S"
+model_sha256 = "583f4490d1e22849307f2ff6d19f5b7cd1d9dc26e8a8b6ff224fb2532759a1a4"
+chains = ["A", "BA", "CA"]
+hub_sha256 = "df0abcd83aa912555f2fa49a109ac7db5cc4a3e8d6186ad53310f765ea33a679"
+shared = [1480, 1479]
+insertions = []
+
+[RF02541]
+kind = "rRNA_23S"
+model_sha256 = "43b69aa4f52b1de8bdc65a5e2de302e81a69684b55e40ae334923f5081c552cf"
+chains = ["a", "AA", "DA"]
+hub_sha256 = "ae09f781a4f734f58627ec9dd582c70b0551c98f28aa102f9f39522447a435b0"
+shared = [2683, 2686]
+insertions = [1205, 2794, 2797]
+
+[RF00001]
+kind = "rRNA_5S"
+model_sha256 = "390d717535fedd7d8c6a35e4a1c9f923fa5daa20b9926ced948fdc71bb8f9122"
+chains = ["b", "AB", "DB"]
+hub_sha256 = "1f8eb0126ddf6eac57adb5e439d8c1dd7932a54f099dfe2c146edf9c83c795b2"
+shared = [116, 116]
+insertions = []

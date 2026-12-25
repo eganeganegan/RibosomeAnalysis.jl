@@ -78,6 +78,16 @@ function main(arguments = ARGS)
         @test summary["atoms"] == 284525
         @test summary["residues"] == 22506
         @test summary["chains"] == 104
+        components = identify_ribosome_components(structure)
+        @test count(c -> c.kind == :ribosomal_protein, components) == 98
+        @test count(c -> c.kind == :rRNA_16S, components) == 2
+        @test count(c -> c.kind == :rRNA_23S, components) == 2
+        @test count(c -> c.kind == :rRNA_5S, components) == 2
+        @test all(c -> c.evidence == :annotation, components)
+        @test all(
+            c -> all(i -> structure.atoms[i].residue_name != "ERY", c.atom_indices),
+            components,
+        )
         ligand = select_ligand(
             structure;
             residue_name = "ERY",
@@ -92,6 +102,92 @@ function main(arguments = ARGS)
         @test length(site.residue_keys) == 12
         @test minimum(contact.distance_angstrom for contact in contacts) ≈ 2.525122967302783 atol =
             1e-9
+    end
+
+    @testset "RCSB 4V6F cross-species numbering" begin
+        structure = load_structure(verified_path(data_directory, manifest, "4V6F_cif"))
+        components = identify_ribosome_components(structure)
+        @test count(c -> c.kind == :ribosomal_protein, components) == 100
+        @test count(c -> c.kind == :tRNA, components) == 6
+        @test count(c -> c.kind == :mRNA, components) == 2
+        @test count(c -> c.kind == :rRNA_5S, components) == 2
+        landmarks = ribosome_landmarks(structure)
+        @test size(landmarks, 1) == 16
+        @test all(==(:match), landmarks.status)
+        @test all(==(:rfam), landmarks.mapping_source)
+        @test landmarks.author_residue_number == landmarks.ecoli_position
+        for (chain, assigned, ambiguous, resolved) in (
+            ("BA", 1493, 291, 260),
+            ("CA", 1492, 296, 264),
+            ("AA", 2831, 603, 569),
+            ("DA", 2834, 594, 567),
+            ("AB", 116, 33, 32),
+            ("DB", 116, 33, 32),
+        )
+            component = only(c for c in components if c.author_chain_id == chain)
+            mapped = map_rrna_positions(component)
+            sequence = map_rrna_positions(component; alignment = :sequence)
+            @test count(!ismissing, mapped.sequence_position) == assigned
+            @test count(==(:ambiguous), sequence.status) == ambiguous
+            @test count(
+                (sequence.status .== :ambiguous) .& .!ismissing.(mapped.sequence_position),
+            ) == resolved
+            if component.kind == :rRNA_16S
+                @test mapped.author_residue_number[184:185] == [186, 186]
+                @test mapped.insertion_code[184:185] == ['E', 'F']
+                @test mapped.status[1] == :outside_coverage
+            elseif component.kind == :rRNA_23S
+                @test all(==(:insertion), mapped.status[[1205, 2794, 2797]])
+                @test all(ismissing, mapped.author_residue_number[[1205, 2794, 2797]])
+            end
+        end
+        for (chain, label, position) in
+            (("BA", "EA", 1466), ("CA", "DB", 1465), ("AA", "A", 2461), ("DA", "CC", 2464))
+            ref = chain in ("BA", "CA") ? 1492 : 2451
+            row = only(
+                r for r in eachrow(landmarks) if
+                r.author_chain_id == chain && r.ecoli_position == ref
+            )
+            @test row.label_chain_id == label
+            @test row.label_seq_id == position
+            @test row.residue_name == "A"
+        end
+    end
+
+    @testset "RCSB 3J9W held-out rRNA sequences" begin
+        structure = load_structure(verified_path(data_directory, manifest, "3J9W_cif"))
+        components = identify_ribosome_components(structure)
+        for (kind, author, label, n) in (
+            (:rRNA_16S, "AA", "A", 1555),
+            (:rRNA_23S, "BA", "GA", 2928),
+            (:rRNA_5S, "BB", "HA", 119),
+        )
+            component = only(c for c in components if c.kind == kind)
+            @test component.evidence == :annotation
+            @test component.author_chain_id == author
+            @test component.label_chain_id == label
+            @test length(component.sequence) == n
+            @test all(
+                ==(:sequence),
+                map_rrna_positions(component; positions = 1).mapping_source,
+            )
+        end
+    end
+
+    @testset "RCSB 7K00 modified and unobserved residues" begin
+        structure = load_structure(verified_path(data_directory, manifest, "7K00_cif"))
+        components = identify_ribosome_components(structure)
+        @test count(c -> c.kind == :ribosomal_protein, components) == 49
+        @test count(c -> c.kind == :tRNA, components) == 3
+        @test count(c -> c.kind == :mRNA, components) == 1
+        @test count(c -> c.kind == :rRNA_5S, components) == 1
+        small = only(c for c in components if c.kind == :rRNA_16S)
+        large = only(c for c in components if c.kind == :rRNA_23S)
+        @test only(map_rrna_positions(small; positions = 1).status) == :unobserved
+        positions = map_rrna_positions(large; positions = [1915, 2503])
+        @test positions.status == [:unknown_base, :match]
+        @test positions.residue_name == ["3TD", "2MA"]
+        @test positions.author_residue_number == [1915, 2503]
     end
 end
 

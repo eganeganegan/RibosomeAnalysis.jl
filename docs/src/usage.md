@@ -18,6 +18,90 @@ Residue identity includes model, chain, residue number, insertion code, and
 residue name. Alternate locations remain separate atoms. This prevents silent
 chain merging or renumbering.
 
+## Ribosome components and reference positions
+
+Use an annotated mmCIF file to identify the polymers in each model. The
+following example uses [4V6F](https://www.rcsb.org/structure/4V6F), available
+through the [public validation download](validation.md).
+
+```julia
+using RibosomeAnalysis
+structure = load_structure("validation/data/4V6F.cif.gz")
+components = identify_ribosome_components(structure; model_id=1)
+for component in components
+    println((component.author_chain_id, component.label_chain_id,
+             component.kind, component.subunit, component.evidence))
+end
+
+for component in components
+    component.kind == :rRNA_16S || continue
+    display(map_rrna_positions(component; positions=[530, 1492, 1493]))
+end
+display(ribosome_landmarks(structure))
+```
+
+Each component has atom indices into the original structure. In 4V6F, the
+two 16S copies use author chains BA and CA. Both use author number 1492 for
+the decoding-center adenine. Their label sequence positions are 1466 and
+1465, respectively. Use both chain identifiers when looking up a residue.
+
+The mapper returns one row per requested *E. coli* reference position.
+The default selects an alignment by the entire RNA sequence, independent
+of the chain name and author numbering. The bundled alignments cover
+the rRNA sequences in 4V6F, 4V7U and 7K00. Exact rrnB matches and other
+sequences use global sequence alignment. Check `mapping_source` for
+`:rfam`, `:sequence` or `:curated`. The `rfam_position` column gives the
+1-based model consensus position when available.
+
+```julia
+small = only(c for c in components if c.author_chain_id == "BA")
+display(map_rrna_positions(small; positions=[184, 185], alignment=:rfam))
+```
+
+These positions map to author residues 186E and 186F. Use `alignment=:rfam`
+to require a bundled alignment or `alignment=:sequence` to compare the
+global sequence result.
+
+For a new species, install [Infernal](https://eddylab.org/infernal/) and
+save the uncompressed [bacterial 16S model](https://rfam.org/family/RF00177/cm)
+locally. Use RF02541 for bacterial 23S or RF00001 for 5S. The model and
+executable are only needed to generate new alignments.
+
+```julia
+bacillus = load_structure("validation/data/3J9W.cif.gz")
+ssu = only(c for c in identify_ribosome_components(bacillus) if c.kind == :rRNA_16S)
+alignment = rfam_alignment(ssu, "RF00177.cm")
+display(map_rrna_positions(ssu; positions=[530, 1492, 1493], alignment))
+```
+
+For this *B. subtilis* chain, the three positions map to label indices
+539, 1502 and 1503. See the [3D comparison](validation.md) for the
+agreement and differences across the full chains.
+
+To use a curated pairwise alignment, pass
+`alignment=RrnaAlignment(aligned_rrnB, aligned_query)` with uppercase RNA
+and hyphens for gaps. Both rows must recover the complete input sequences
+when gaps are removed. The mapper uses the supplied column correspondence.
+
+The status describes the result for each position.
+
+| Status | Meaning |
+|:--|:--|
+| `:match` | Aligned canonical bases agree and coordinates are present. |
+| `:substitution` | The aligned bases differ and coordinates are present. |
+| `:unknown_base` | The deposited position has coordinates but its canonical base is unknown. |
+| `:unobserved` | The deposited sequence includes the position but coordinates are absent. |
+| `:gap` | The alignment has no query base at this reference position. |
+| `:ambiguous` | Optimal alignments disagree on the assignment. |
+| `:insertion` | The reference base lies outside the Rfam consensus columns. |
+| `:outside_coverage` | The reference column lies beyond the query's aligned span. |
+
+For an observed residue, check the deposited `residue_name` as well as the
+canonical base. For example, 7K00 contains modified 2MA at 23S position
+2503. For an unassigned position, the mapper leaves the residue
+identifier missing. The [methodology](methodology.md) explains the sequence
+and annotation assumptions.
+
 ## Ligands and sites
 
 Use explicit selection when possible:
