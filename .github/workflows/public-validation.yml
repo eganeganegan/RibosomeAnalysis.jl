@@ -25,7 +25,8 @@ jobs:
         run: julia --project=. validation/validate_public_structures.jl validation/data
 
   trajectory-formats:
-    runs-on: ubuntu-latest
+    # Ubuntu 26.04 cannot resolve the GROMACS apt dependencies on hosted runners.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: julia-actions/setup-julia@v3
