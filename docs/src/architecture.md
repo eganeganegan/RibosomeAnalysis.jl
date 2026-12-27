@@ -9,6 +9,8 @@ The top-level `RibosomeAnalysis` module includes focused source files:
 - `geometry`: site descriptors and Shrake–Rupley solvent accessibility without
   unsupported pocket-volume or affinity claims.
 - `alignment`: sequence correspondence and Kabsch rigid-body fitting.
+- `ribosome`: polymer identity, *E. coli* reference numbering and selected
+  functional landmarks.
 - `dynamics`: unit-aware trajectory observables, PCA, and clustering.
 - `statistics`: independent and correlated-sample uncertainty methods.
 - `visualization`: optional CairoMakie static scientific plots.
