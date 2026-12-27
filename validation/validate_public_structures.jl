@@ -35,6 +35,88 @@ function brute_force_contact_count(structure, ligand; cutoff = 5.0)
     count, minimum_distance
 end
 
+function validate_eukaryotic_components(directory, manifest)
+    # Expected author/label chain pairs from the RCSB polymer entity lists.
+    for (id, small, large, rnas, other) in (
+        (
+            "4V6X",
+            33,
+            49,
+            (
+                ("B2", "JA", :rRNA_18S, :small),
+                ("A5", "IC", :rRNA_28S, :large),
+                ("A7", "JC", :rRNA_5S, :large),
+                ("A8", "KC", :rRNA_5_8S, :large),
+                ("BC", "KA", :tRNA, :unassigned),
+            ),
+            ["Ah", "Az"],
+        ),
+        (
+            "4V88",
+            66,
+            86,
+            (
+                ("A2", "A", :rRNA_18S, :small),
+                ("A6", "BC", :rRNA_18S, :small),
+                ("A1", "JA", :rRNA_25S, :large),
+                ("A5", "KD", :rRNA_25S, :large),
+                ("A3", "KA", :rRNA_5S, :large),
+                ("A7", "LD", :rRNA_5S, :large),
+                ("A4", "LA", :rRNA_5_8S, :large),
+                ("A8", "MD", :rRNA_5_8S, :large),
+            ),
+            ["Ah", "Ch"],
+        ),
+        (
+            "3J9M",
+            30,
+            50,
+            (
+                ("AA", "CB", :rRNA_12S, :small),
+                ("A", "A", :rRNA_mt16S, :large),
+                ("B", "B", :tRNA, :unassigned),
+                ("u", "BB", :tRNA, :unassigned),
+            ),
+            ["t"],
+        ),
+        (
+            "5MRC",
+            34,
+            39,
+            (
+                ("aa", "WB", :rRNA_15S, :small),
+                ("A", "A", :rRNA_21S, :large),
+                ("bb", "XB", :tRNA, :unassigned),
+            ),
+            ["cc", "dd"],
+        ),
+    )
+        @testset "RCSB $id component identification" begin
+            structure = load_structure(verified_path(directory, manifest, id * "_cif"))
+            components = identify_ribosome_components(structure)
+            proteins = filter(c -> c.kind == :ribosomal_protein, components)
+            @test count(c -> c.subunit == :small, proteins) == small
+            @test count(c -> c.subunit == :large, proteins) == large
+            @test length(components) == small + large + length(rnas) + length(other)
+            @test sort([
+                c.author_chain_id for c in components if c.kind == :other_protein
+            ]) == other
+            for (author, label, kind, subunit) in rnas
+                component = only(c for c in components if c.author_chain_id == author)
+                @test component.label_chain_id == label
+                @test component.kind == kind
+                @test component.subunit == subunit
+                @test component.evidence == (kind == :rRNA_mt16S ? :context : :annotation)
+                @test component.sequence_source == :mmcif
+                if kind == :rRNA_mt16S
+                    @test_throws ArgumentError map_rrna_positions(component)
+                end
+            end
+            @test isempty(ribosome_landmarks(structure).landmark)
+        end
+    end
+end
+
 function main(arguments = ARGS)
     data_directory =
         isempty(arguments) ? joinpath(@__DIR__, "data") : abspath(first(arguments))
@@ -173,6 +255,8 @@ function main(arguments = ARGS)
             )
         end
     end
+
+    validate_eukaryotic_components(data_directory, manifest)
 
     @testset "RCSB 7K00 modified and unobserved residues" begin
         structure = load_structure(verified_path(data_directory, manifest, "7K00_cif"))

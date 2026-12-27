@@ -39,3 +39,31 @@ description = "B. subtilis MifM-stalled 70S ribosome"
 filename = "3J9W.cif.gz"
 url = "https://files.rcsb.org/download/3J9W.cif.gz"
 sha256 = "b539a0c5c0e1bbc135ed239697067c9d1d7a58275d5e2b987d9c1e9c53e3d10a"
+
+[structures."4V6X_cif"]
+accession = "4V6X"
+description = "Human cytosolic 80S ribosome with eEF2 and E-site tRNA"
+filename = "4V6X.cif.gz"
+url = "https://files.rcsb.org/download/4V6X.cif.gz"
+sha256 = "233a11857607803ecb1b39f1f21a9e5661bcd87db607fbe8050bbbe61313ded2"
+
+[structures."4V88_cif"]
+accession = "4V88"
+description = "S. cerevisiae cytosolic 80S ribosomes"
+filename = "4V88.cif.gz"
+url = "https://files.rcsb.org/download/4V88.cif.gz"
+sha256 = "a762d5768bb8b6a37cd45054031c0ccdb4413320b3c52b1d0d5af89b06e908e6"
+
+[structures."3J9M_cif"]
+accession = "3J9M"
+description = "Human mitochondrial ribosome, class 1"
+filename = "3J9M.cif.gz"
+url = "https://files.rcsb.org/download/3J9M.cif.gz"
+sha256 = "67b0d336a366625d5cccaaf05472671b2c6779784e62bdbd151a4e9ac978bba9"
+
+[structures."5MRC_cif"]
+accession = "5MRC"
+description = "S. cerevisiae mitochondrial ribosome, class A"
+filename = "5MRC.cif.gz"
+url = "https://files.rcsb.org/download/5MRC.cif.gz"
+sha256 = "d11365108a0b81a5ced087e56342514866d79b945fdc502981cbf93a1f4ebb81"

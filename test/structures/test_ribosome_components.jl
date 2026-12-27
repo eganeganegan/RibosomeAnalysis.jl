@@ -25,6 +25,85 @@
     @test RibosomeAnalysis._protein_kind("50S ribosomal protein L4")[2] == :large
 end
 
+@testset "Eukaryotic and mitochondrial annotations" begin
+    for (name, kind, subunit) in (
+        ("18S RIBOSOMAL RNA", :rRNA_18S, :small),
+        ("5.8S rRNA", :rRNA_5_8S, :large),
+        ("25S rRNA", :rRNA_25S, :large),
+        ("26S ribosomal RNA", :rRNA_26S, :large),
+        ("28S rRNA", :rRNA_28S, :large),
+        ("12S rRNA", :rRNA_12S, :small),
+        ("15S ribosomal RNA", :rRNA_15S, :small),
+        ("21S ribosomal RNA", :rRNA_21S, :large),
+        ("mitochondrial 16S rRNA", :rRNA_mt16S, :large),
+        ("mt16S ribosomal RNA", :rRNA_mt16S, :large),
+        ("39S large subunit 16S rRNA", :rRNA_mt16S, :large),
+        ("30S small subunit 16S rRNA", :rRNA_16S, :small),
+    )
+        @test RibosomeAnalysis._rna_kind(name, "") == (kind, :annotation)
+        @test RibosomeAnalysis._rna_subunit(kind) == subunit
+    end
+    @test RibosomeAnalysis._rna_kind("mt-tRNAVal", "") == (:tRNA, :annotation)
+    @test RibosomeAnalysis._rna_kind("mt-mRNA", "") == (:mRNA, :annotation)
+    @test RibosomeAnalysis._rna_kind("16S rRNA", ""; context = :mixed) ==
+          (:unknown_rna, :unresolved)
+    @test RibosomeAnalysis._rna_kind("16S rRNA", ""; context = :mitochondrial) ==
+          (:rRNA_mt16S, :context)
+    @test RibosomeAnalysis._rna_kind("16S and 23S rRNA", "") == (:unknown_rna, :unresolved)
+    @test RibosomeAnalysis._rna_kind("5.8S rRNA", ecoli_rrna_reference(:rRNA_5S))[1] ==
+          :rRNA_5_8S
+    @test RibosomeAnalysis._rna_kind(
+        "",
+        ecoli_rrna_reference(:rRNA_16S);
+        context = :mitochondrial,
+    ) == (:unknown_rna, :unresolved)
+    for (name, subunit) in (
+        ("40S ribosomal protein SA", :small),
+        ("60S acidic ribosomal protein P0", :large),
+        ("Ribosomal protein P1 alpha", :large),
+        ("eS7", :small),
+        ("uL2m", :large),
+        ("bS6m", :small),
+        ("mL65 (mS30)", :large),
+        ("mS22", :small),
+        ("MRPL1", :large),
+        ("MRPS2", :small),
+        ("28S mitochondrial ribosomal protein S7", :small),
+        ("39S mitochondrial ribosomal protein L1", :large),
+        (
+            "Guanine nucleotide-binding protein subunit beta-like protein (ASC1, RACK1)",
+            :small,
+        ),
+        ("Guanine nucleotide-binding protein subunit beta-2-like 1", :small),
+    )
+        @test RibosomeAnalysis._protein_kind(name) ==
+              (:ribosomal_protein, subunit, :annotation)
+    end
+    @test RibosomeAnalysis._protein_kind("Elongation factor 2")[1] == :other_protein
+    @test RibosomeAnalysis._protein_kind("Unknown protein/protein extension")[1] ==
+          :other_protein
+    @test RibosomeAnalysis._protein_kind("40S ribosomal protein L1")[2] == :unassigned
+    @test_throws ArgumentError ecoli_rrna_reference(:rRNA_mt16S)
+
+    # Context must not leak between models sharing the same label chain.
+    groups = Dict(
+        (1, "A", "A") => [1],
+        (1, "B", "B") => [2],
+        (2, "A", "A") => [3],
+        (3, "B", "B") => [4],
+        (3, "C", "C") => [5],
+        (4, "D", "D") => [6],
+    )
+    polymers = Dict(
+        "A" => (description = "16S rRNA", polymer_type = "polyribonucleotide"),
+        "B" => (description = "12S rRNA", polymer_type = "polyribonucleotide"),
+        "C" => (description = "23S rRNA", polymer_type = "polyribonucleotide"),
+        "D" => (description = "uL2m", polymer_type = "polypeptide(L)"),
+    )
+    @test RibosomeAnalysis._rrna_contexts(groups, polymers) ==
+          Dict(1 => :mitochondrial, 3 => :mixed, 4 => :mitochondrial)
+end
+
 @testset "Polymer copies, missing coordinates and reference numbering" begin
     ref = ecoli_rrna_reference(:rRNA_5S)
     query = ref[1:49] * "U" * ref[51:60] * "X" * ref[62:end]

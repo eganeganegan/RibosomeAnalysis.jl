@@ -24,20 +24,40 @@ names. Metal-mediated results are candidate geometries, not coordination bonds.
 
 The mmCIF reader joins `_struct_asym` with `_entity_poly` and `_entity`.
 Each model and author/label chain pair is handled independently. The
-classifier uses the polymer type and deposited names for 16S, 23S and 5S
-rRNA, transfer RNA, messenger RNA and ribosomal proteins. An annotated
-ribosomal protein with a recognizable subunit name or S/L designation
-receives a small or large subunit label. A translation factor remains an
-other protein. The procedure preserves the deposited descriptions and
-records the evidence for each assignment.
+classifier uses the polymer type and deposited names for rRNA, transfer
+RNA, messenger RNA and ribosomal proteins. The following table lists
+recognized rRNAs by subunit. The symbols are the values of `kind`.
+
+| Ribosome | Small subunit | Large subunit |
+|:--|:--|:--|
+| Bacterial | `:rRNA_16S` | `:rRNA_23S`, `:rRNA_5S` |
+| Eukaryotic cytosolic | `:rRNA_18S` | `:rRNA_5_8S`, `:rRNA_5S`, `:rRNA_25S`, `:rRNA_26S` or `:rRNA_28S` |
+| Mammalian mitochondrial | `:rRNA_12S` | `:rRNA_mt16S` |
+| Yeast mitochondrial | `:rRNA_15S` | `:rRNA_21S` |
+
+An explicit mitochondrial or large-subunit label identifies mitochondrial
+16S. For a bare 16S label, the classifier looks for other polymers in the
+same model. Mitochondrial rRNAs such as 12S, mitochondrial protein symbols
+or 28S/39S ribosomal proteins provide `:context` evidence. If the same
+model also contains bacterial 23S or 30S/50S protein annotations, a bare
+16S label remains unresolved. With neither signal, the default is bacterial
+16S. An isolated mitochondrial 16S chain with a generic name can therefore
+be misclassified.
+
+Protein assignments use subunit names and S/L designations, including
+40S/60S, mitochondrial symbols such as `uL2m` and `mS22`, and the
+RACK1/ASC1 aliases. For a symbol followed by a parenthetical alias, the
+leading symbol determines the subunit. The original description is retained.
+A translation factor remains an other protein.
 
 Without a specific RNA annotation, the fallback compares distinct,
 non-overlapping 12-base words with the three reference sequences. It requires
 at least 60 bases, at least four matching words and matches covering at
 least 15% of the complete 12-base blocks. The query may be at most 1.3 times
 the reference length. A unique candidate receives `:sequence` evidence.
-These screening thresholds are heuristic. Unannotated short RNA, tRNA,
-mRNA and protein chains may remain unresolved. The procedure does not
+The sequence screen uses bacterial references and is skipped in a
+mitochondrial model. These screening thresholds are heuristic. Unannotated
+short RNA, tRNA, mRNA and protein chains may remain unresolved. The procedure does not
 infer tRNA site occupancy or a translation state.
 
 The reference is [GenBank J01695.2](https://www.ncbi.nlm.nih.gov/nuccore/J01695.2),

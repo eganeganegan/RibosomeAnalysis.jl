@@ -18,6 +18,12 @@ reference, plus a Biopython Shrake–Rupley solvent-accessibility reference.
 - [3J9W](https://www.rcsb.org/structure/3J9W): *B. subtilis* MifM-stalled
   70S ribosome. Checks component identification and provides a third species
   for the separate coordinate-based comparison.
+- [4V6X](https://www.rcsb.org/structure/4V6X) and [4V88](https://www.rcsb.org/structure/4V88)
+  check human and yeast cytosolic 80S component assignments, including both
+  copies in 4V88.
+- [3J9M](https://www.rcsb.org/structure/3J9M) and [5MRC](https://www.rcsb.org/structure/5MRC)
+  check human and yeast mitochondrial component assignments, including the
+  large-subunit 16S chain in 3J9M and the 15S/21S pair in 5MRC.
 
 Download and validate exact RCSB files:
 

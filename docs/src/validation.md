@@ -109,6 +109,25 @@ The full-sequence model puts those rrnB bases in insertion columns and the
 mapper leaves them unassigned. Both methods use Rfam, so agreement measures
 reproducibility across inputs and does not independently validate 3D equivalence.
 
+### Eukaryotic and mitochondrial component identification
+
+The public suite checks the author and label chain IDs, rRNA types and
+subunits for every RNA chain in four deposits. It also checks the number
+of ribosomal protein chains assigned to each subunit and the identities
+of the remaining protein chains. Counts include all observed copies.
+
+| Deposit | rRNAs (small / large) | Small proteins | Large proteins | tRNAs | Other proteins |
+|:--|:--|--:|--:|--:|--:|
+| [4V6X](https://www.rcsb.org/structure/4V6X), human 80S | 18S / 28S, 5.8S, 5S | 33 | 49 | 1 | 2 |
+| [4V88](https://www.rcsb.org/structure/4V88), yeast 80S, two copies | 18S / 25S, 5.8S, 5S per copy | 66 | 86 | 0 | 2 |
+| [3J9M](https://www.rcsb.org/structure/3J9M), human mitochondria | 12S / 16S | 30 | 50 | 2 | 1 |
+| [5MRC](https://www.rcsb.org/structure/5MRC), yeast mitochondria | 15S / 21S | 34 | 39 | 1 | 2 |
+
+In 3J9M, the 16S chain A receives `:rRNA_mt16S` with `:context` evidence.
+The checks confirm that bacterial landmark searches return no rows for
+these four structures. The comparison uses deposited polymer annotations
+and does not test identification from coordinates alone.
+
 ### Independent 3D comparison in a third species
 
 The [Bacillus subtilis 3J9W deposit](https://www.rcsb.org/structure/3J9W)

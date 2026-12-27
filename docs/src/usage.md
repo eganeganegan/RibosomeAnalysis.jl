@@ -40,8 +40,29 @@ end
 display(ribosome_landmarks(structure))
 ```
 
-Each component has atom indices into the original structure. In 4V6F, the
-two 16S copies use author chains BA and CA. Both use author number 1492 for
+Each component has atom indices into the original structure. Component
+identification also works on annotated eukaryotic and mitochondrial mmCIF
+files. For example, the human mitochondrial ribosome in
+[3J9M](https://www.rcsb.org/structure/3J9M) has two rRNA chains.
+
+```julia
+mito = load_structure("validation/data/3J9M.cif.gz")
+for c in identify_ribosome_components(mito)
+    c.kind in (:rRNA_12S, :rRNA_mt16S) || continue
+    println((c.author_chain_id, c.kind, c.subunit, c.evidence))
+end
+```
+
+Chain AA is small-subunit 12S. Chain A is large-subunit mitochondrial 16S.
+Its deposit says only “16S rRNA”, so the classifier uses the other chains
+in the model and reports `:context`. See the [classification rules](methodology.md)
+for supported annotations and ambiguous cases.
+
+### Bacterial reference numbering
+
+The rrnB mapper accepts 16S, 23S and 5S reference kinds. Mitochondrial
+16S has its own kind and is excluded from bacterial landmark searches.
+In 4V6F, the two 16S copies use author chains BA and CA. Both use author number 1492 for
 the decoding-center adenine. Their label sequence positions are 1466 and
 1465, respectively. Use both chain identifiers when looking up a residue.
 
