@@ -1,3 +1,24 @@
+function _contact_distances(
+    structure,
+    indices,
+    cutoff,
+    include_hydrogen;
+    model_id = nothing,
+)
+    tree = KDTree(coordinates(structure, indices))
+    distances = Dict{Int,Float64}()
+    for (i, atom) in enumerate(structure.atoms)
+        !isnothing(model_id) && atom.model_id != model_id && continue
+        !include_hydrogen && uppercase(atom.element) == "H" && continue
+        hits = inrange(tree, atom.position, Float64(cutoff))
+        isempty(hits) && continue
+        distances[i] = minimum(
+            norm(atom.position - structure.atoms[indices[j]].position) for j in hits
+        )
+    end
+    distances
+end
+
 function identify_binding_site(
     structure::StructureData,
     ligand::Ligand;
@@ -7,8 +28,7 @@ function identify_binding_site(
 )
     cutoff > 0 || throw(ArgumentError("cutoff must be positive"))
     ligand_set = Set(ligand.atom_indices)
-    ligand_coords = coordinates(structure, ligand.atom_indices)
-    tree = KDTree(ligand_coords)
+    distances = _contact_distances(structure, ligand.atom_indices, cutoff, include_hydrogen)
     residues = residue_records(structure)
     keys = ResidueKey[]
     residue_atoms = Vector{Int}[]
@@ -16,35 +36,12 @@ function identify_binding_site(
     minimum_distances = Dict{ResidueKey,Float64}()
     for residue in residues
         (!include_ligand && any(in(ligand_set), residue.atom_indices)) && continue
-        candidates =
-            include_hydrogen ? residue.atom_indices :
-            [
-                i for
-                i in residue.atom_indices if uppercase(structure.atoms[i].element) != "H"
-            ]
-        isempty(candidates) && continue
-        local_contacts = Int[]
-        min_distance = Inf
-        for i in candidates
-            idxs = inrange(tree, structure.atoms[i].position, Float64(cutoff))
-            if !isempty(idxs)
-                push!(local_contacts, i)
-                min_distance = min(
-                    min_distance,
-                    minimum(
-                        norm(
-                            structure.atoms[i].position -
-                            structure.atoms[ligand.atom_indices[j]].position,
-                        ) for j in idxs
-                    ),
-                )
-            end
-        end
+        local_contacts = filter(i -> haskey(distances, i), residue.atom_indices)
         if !isempty(local_contacts)
             push!(keys, residue.key)
             push!(residue_atoms, copy(residue.atom_indices))
             append!(contacting_atoms, local_contacts)
-            minimum_distances[residue.key] = min_distance
+            minimum_distances[residue.key] = minimum(distances[i] for i in local_contacts)
         end
     end
     BindingSite(

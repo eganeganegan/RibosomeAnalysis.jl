@@ -37,6 +37,8 @@ RrnaAlignment
 rfam_alignment
 map_rrna_positions
 ribosome_landmarks
+FunctionalCenter
+select_functional_center
 ```
 
 ## Ligands, sites, and interactions

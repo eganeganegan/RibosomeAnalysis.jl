@@ -11,6 +11,7 @@ using CairoMakie
 
 include("structures/test_structures.jl")
 include("structures/test_ribosome_components.jl")
+include("structures/test_functional_centers.jl")
 include("binding/test_binding.jl")
 include("interactions/test_interactions.jl")
 include("geometry/test_geometry.jl")

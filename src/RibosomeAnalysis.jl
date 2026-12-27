@@ -35,6 +35,7 @@ include("alignment/alignment.jl")
 include("ribosome/components.jl")
 include("ribosome/rrna_alignment.jl")
 include("ribosome/numbering.jl")
+include("ribosome/functional_centers.jl")
 include("dynamics/trajectories.jl")
 include("statistics/ensemble.jl")
 include("visualization/plots.jl")
@@ -94,7 +95,9 @@ export RibosomeComponent,
     identify_ribosome_components,
     ecoli_rrna_reference,
     map_rrna_positions,
-    ribosome_landmarks
+    ribosome_landmarks,
+    FunctionalCenter,
+    select_functional_center
 export trajectory_rmsd,
     trajectory_rmsf,
     residue_rmsf,

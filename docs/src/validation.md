@@ -13,6 +13,8 @@ complete scientific validation.
   polymer-incompatible chain mappings and unrecognized residue identities.
 - Component identification across models and label chains, including shared
   author IDs, insertion codes, substitutions, gaps and ambiguous alignments.
+- Functional center selection with exact cutoff boundaries, duplicated chain
+  IDs, multiple models, missing anchors and optional hydrogen inclusion.
 - Centroid, radius of gyration, extent, contact density, and pairwise counts for
   analytic coordinate sets.
 - Shrake–Rupley SASA for an isolated sphere and two analytically overlapping
@@ -108,6 +110,36 @@ For each 23S copy, the service also assigns positions 1205, 2794 and 2797.
 The full-sequence model puts those rrnB bases in insertion columns and the
 mapper leaves them unassigned. Both methods use Rfam, so agreement measures
 reproducibility across inputs and does not independently validate 3D equivalence.
+
+### Functional center selections
+
+For both copies in [4V7U](https://www.rcsb.org/structure/4V7U) and
+[4V6F](https://www.rcsb.org/structure/4V6F), the validation suite
+independently selects the deposited anchors by author number and label
+chain. It computes distances from every heavy atom to every anchor atom
+directly. All 12 selections agree on the anchor atoms, neighboring
+residues, complete residue atom sets, contacting atoms and per-residue
+minimum distances. The two copies have disjoint selections for each center.
+
+Counts below give neighboring residues / contacting atoms at 5 Å, with
+the anchor residues excluded. The chain pairs are author IDs for 16S / 23S.
+
+| Deposit | Chains | Decoding center | Peptidyl transferase center | Macrolide site |
+|:--|:--|--:|--:|--:|
+| 4V7U | AA / BA | 14 / 99 | 21 / 140 | 18 / 99 |
+| 4V7U | CA / DA | 11 / 103 | 20 / 145 | 21 / 83 |
+| 4V6F | BA / AA | 23 / 155 | 27 / 151 | 17 / 82 |
+| 4V6F | CA / DA | 27 / 169 | 33 / 167 | 20 / 82 |
+
+In 4V7U, erythromycin (BA 3136, label WJ) lies 2.525 Å from the nearest
+macrolide-site anchor in chain BA. Both A2058 and A2059 lie within 5 Å
+of the drug. Five additional 23S residues satisfy both distance criteria
+for the drug and the anchors (G2057, A2062, A2503, G2505 and C2611).
+The DA selection contains no erythromycin.
+
+In 4V6F, each decoding center includes mRNA positions 49–51 and tRNA
+positions 34–37. These belong to chains B1 and BB for 16S chain BA, and
+chains C1 and CB for 16S chain CA.
 
 ### Eukaryotic and mitochondrial component identification
 

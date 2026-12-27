@@ -35,6 +35,86 @@ function brute_force_contact_count(structure, ligand; cutoff = 5.0)
     count, minimum_distance
 end
 
+function check_functional_center(structure, landmark, chain, label, positions, expected)
+    center = select_functional_center(structure, landmark; chain_id = chain, cutoff = 5.0)
+    @test center.anchors.ecoli_position == collect(positions)
+    @test center.anchors.author_residue_number == collect(positions)
+    @test all(==(label), center.anchors.label_chain_id)
+    # Use deposited author numbers and label chains directly, without the
+    # sequence mapper or the KD-tree, to check all atom and residue selections.
+    atoms = structure.atoms
+    anchors = findall(atoms) do a
+        a.model_id == 1 &&
+            a.author_chain_id == chain &&
+            a.label_chain_id == label &&
+            a.residue_number in positions &&
+            a.insertion_code == ' ' &&
+            a.element != "H"
+    end
+    @test center.anchor_atom_indices == anchors
+    distances = Dict{Int,Float64}()
+    for (i, atom) in enumerate(atoms)
+        (atom.model_id != 1 || atom.element == "H" || i in anchors) && continue
+        nearest = Inf
+        for j in anchors
+            nearest = min(nearest, sum(abs2, atom.position - atoms[j].position))
+        end
+        nearest <= 25.0 && (distances[i] = sqrt(nearest))
+    end
+    @test center.contacting_atom_indices == sort!(collect(keys(distances)))
+    @test (size(center.residues, 1), length(center.contacting_atom_indices)) == expected
+    identity_of(a) = (RibosomeAnalysis.residue_key(a), a.label_chain_id)
+    selected = Set(identity_of(atoms[i]) for i in keys(distances))
+    @test Set(zip(center.residues.residue_key, center.residues.label_chain_id)) == selected
+    @test center.atom_indices == findall(a -> identity_of(a) in selected, atoms)
+    for row in eachrow(center.residues)
+        @test all(
+            i -> identity_of(atoms[i]) == (row.residue_key, row.label_chain_id),
+            row.atom_indices,
+        )
+        @test row.contacting_atom_indices ==
+              filter(i -> haskey(distances, i), row.atom_indices)
+        @test row.minimum_distance_angstrom ≈
+              minimum(distances[i] for i in row.contacting_atom_indices) atol = 1e-12
+    end
+    center
+end
+
+function validate_centers(structure, copies)
+    sites = NTuple{3,FunctionalCenter}[]
+    for (small, small_label, large, large_label, counts) in copies
+        decoding = check_functional_center(
+            structure,
+            :decoding_center,
+            small,
+            small_label,
+            (530, 1492, 1493),
+            counts[1],
+        )
+        ptc = check_functional_center(
+            structure,
+            :peptidyl_transferase_center,
+            large,
+            large_label,
+            (2451, 2506, 2585),
+            counts[2],
+        )
+        macrolide = check_functional_center(
+            structure,
+            :exit_tunnel_macrolide_site,
+            large,
+            large_label,
+            (2058, 2059),
+            counts[3],
+        )
+        push!(sites, (decoding, ptc, macrolide))
+    end
+    for (first_copy, second_copy) in zip(sites...)
+        @test isempty(intersect(first_copy.atom_indices, second_copy.atom_indices))
+    end
+    sites
+end
+
 function validate_eukaryotic_components(directory, manifest)
     # Expected author/label chain pairs from the RCSB polymer entity lists.
     for (id, small, large, rnas, other) in (
@@ -184,6 +264,25 @@ function main(arguments = ARGS)
         @test length(site.residue_keys) == 12
         @test minimum(contact.distance_angstrom for contact in contacts) ≈ 2.525122967302783 atol =
             1e-9
+        copies = validate_centers(
+            structure,
+            (
+                ("AA", "A", "BA", "V", ((14, 99), (21, 140), (18, 99))),
+                ("CA", "AB", "DA", "VB", ((11, 103), (20, 145), (21, 83))),
+            ),
+        )
+        macrolide = copies[1][3]
+        drug = only(r for r in eachrow(macrolide.residues) if r.residue_key.name == "ERY")
+        @test drug.label_chain_id == "WJ"
+        @test drug.atom_indices == ligand.atom_indices
+        @test drug.minimum_distance_angstrom ≈ 2.525122967302783 atol = 1e-9
+        @test all(k -> k.name != "ERY", copies[2][3].residues.residue_key)
+        shared = intersect(macrolide.residues.residue_key, site.residue_keys)
+        @test [(k.name, k.number) for k in shared] == [("G", 2057), ("A", 2062), ("A", 2503), ("G", 2505), ("C", 2611)]
+        @test all(
+            i -> any(k -> k.chain_id == "BA" && k.number == i, site.residue_keys),
+            (2058, 2059),
+        )
     end
 
     @testset "RCSB 4V6F cross-species numbering" begin
@@ -198,6 +297,18 @@ function main(arguments = ARGS)
         @test all(==(:match), landmarks.status)
         @test all(==(:rfam), landmarks.mapping_source)
         @test landmarks.author_residue_number == landmarks.ecoli_position
+        copies = validate_centers(
+            structure,
+            (
+                ("BA", "EA", "AA", "A", ((23, 155), (27, 151), (17, 82))),
+                ("CA", "DB", "DA", "CC", ((27, 169), (33, 167), (20, 82))),
+            ),
+        )
+        for (centers, mrna, trna) in zip(copies, ("B1", "C1"), ("BB", "CB"))
+            residues = centers[1].residues.residue_key
+            @test [k.number for k in residues if k.chain_id == mrna] == [49, 50, 51]
+            @test [k.number for k in residues if k.chain_id == trna] == [34, 35, 36, 37]
+        end
         for (chain, assigned, ambiguous, resolved) in (
             ("BA", 1493, 291, 260),
             ("CA", 1492, 296, 264),

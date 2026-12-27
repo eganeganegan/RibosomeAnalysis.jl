@@ -100,6 +100,16 @@ positions (A2451, U2506, U2585), and two [macrolide-site](https://pmc.ncbi.nlm.n
 positions in the exit tunnel (A2058, A2059). These are selected nucleotide
 anchors. A complete tunnel path requires additional geometric analysis.
 
+For a functional center, the distance of a residue is the minimum
+Euclidean distance between any of its eligible atoms and any eligible
+atom of the mapped anchors. The search uses a KD-tree and includes the
+cutoff boundary. Both sets use heavy atoms by default. The search is
+restricted to the anchor model and includes all nearby chains, including
+non-polymers. The anchor residues are excluded by default. The result
+retains author residue keys and label chain IDs so that residues sharing
+author identifiers remain distinct. A missing or ambiguous anchor stops
+the selection to avoid comparing neighborhoods defined by different anchors.
+
 ## Alignment and RMSD
 
 Needleman–Wunsch sequence alignment establishes candidate residue

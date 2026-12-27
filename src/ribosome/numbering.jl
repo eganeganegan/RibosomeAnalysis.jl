@@ -143,6 +143,12 @@ function map_rrna_positions(
     rows
 end
 
+const _RIBOSOME_LANDMARKS = (
+    decoding_center = (kind = :rRNA_16S, positions = (530, 1492, 1493)),
+    peptidyl_transferase_center = (kind = :rRNA_23S, positions = (2451, 2506, 2585)),
+    exit_tunnel_macrolide_site = (kind = :rRNA_23S, positions = (2058, 2059)),
+)
+
 """
     ribosome_landmarks(structure; model_id=nothing, alignment=:auto)
 
@@ -159,26 +165,12 @@ function ribosome_landmarks(
     result = _rrna_table()
     result.landmark = Symbol[]
     for component in identify_ribosome_components(structure; model_id)
-        if component.kind == :rRNA_16S
-            map = map_rrna_positions(component; positions = [530, 1492, 1493], alignment)
-            map.landmark = fill(:decoding_center, nrow(map))
-        elseif component.kind == :rRNA_23S
-            map = map_rrna_positions(
-                component;
-                positions = [2451, 2506, 2585, 2058, 2059],
-                alignment,
-            )
-            map.landmark = [
-                :peptidyl_transferase_center,
-                :peptidyl_transferase_center,
-                :peptidyl_transferase_center,
-                :exit_tunnel_macrolide_site,
-                :exit_tunnel_macrolide_site,
-            ]
-        else
-            continue
+        for (name, spec) in pairs(_RIBOSOME_LANDMARKS)
+            component.kind == spec.kind || continue
+            mapped = map_rrna_positions(component; positions = spec.positions, alignment)
+            mapped.landmark = fill(name, nrow(mapped))
+            append!(result, mapped)
         end
-        append!(result, map)
     end
     result
 end
