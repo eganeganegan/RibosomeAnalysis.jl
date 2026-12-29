@@ -30,7 +30,7 @@ Pkg.add("RibosomeAnalysis")
 For development from a source checkout:
 
 ```bash
-git clone https://github.com/eganeganegan/RibosomeAnalysis.jl.git
+git clone --branch develop https://github.com/eganeganegan/RibosomeAnalysis.jl.git
 cd RibosomeAnalysis.jl
 julia --project=. -e 'using Pkg; Pkg.instantiate()'
 julia --project=. -e 'using Pkg; Pkg.test()'
@@ -117,7 +117,8 @@ are not silently overwritten.
   clustering, binding-site comparisons, state metrics, and replica-aware state
   uncertainty and residue SASA, plus PyMOL/ChimeraX selection exports.
 
-See the [hosted documentation](https://eganeganegan.github.io/RibosomeAnalysis.jl/stable/),
+See the [stable documentation](https://eganeganegan.github.io/RibosomeAnalysis.jl/stable/),
+[development documentation](https://eganeganegan.github.io/RibosomeAnalysis.jl/dev/),
 [methodology](docs/src/methodology.md), [validation](docs/src/validation.md), and
 [known limitations](docs/src/validation.md#functionality-requiring-further-validation)
 before interpreting results.

@@ -179,6 +179,16 @@ identifier from the structure. Metadata-assisted identification returns only
 hetero residues in its mapping and never classifies every nonstandard residue
 as an antibiotic. Supply mappings as CSV with `residue_name,name,class`.
 
+When the same ligand occurs in several models, specify `model_id` in
+`select_ligand` or pass `--model 2` to `scripts/analyze_binding_site.jl`
+to analyze model 2. Both contact searches stay within the ligand's model.
+
+By default, `identify_binding_site` and `atomic_contacts` exclude hydrogens
+on both sides of each distance calculation. To include explicit hydrogens,
+use `include_hydrogen=true` for the site and `heavy_atoms_only=false` for
+atomic contacts. The site's `residue_atom_indices` always retain complete
+residues, including any hydrogens.
+
 ## Solvent accessibility and burial
 
 Calculate absolute atom- or residue-level solvent-accessible surface area

@@ -11,7 +11,7 @@ Pkg.add("RibosomeAnalysis")
 For development, clone the repository and instantiate the package environment:
 
 ```bash
-git clone https://github.com/eganeganegan/RibosomeAnalysis.jl.git
+git clone --branch develop https://github.com/eganeganegan/RibosomeAnalysis.jl.git
 cd RibosomeAnalysis.jl
 ```
 

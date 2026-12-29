@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.0 - 2026-12-29
+
+### Added
+
+- Identify bacterial, eukaryotic cytosolic and mitochondrial ribosome
+  components from mmCIF annotations.
+- Map bacterial rRNA positions to *E. coli* rrnB numbering and select residues
+  around the decoding center, peptidyl transferase center and macrolide
+  binding site in a specific rRNA copy.
+- Select a coordinate model with `--model` in the binding-site CLI.
+
+### Fixed
+
+- Load all coordinate models from PDB and mmCIF files. Binding sites and
+  atomic contacts now stay within the selected ligand's model.
+- Exclude hydrogens on both sides of binding-site distance calculations
+  by default. Previous versions could report shorter distances or extra
+  residues for ligands with explicit hydrogens.
+
 ## 0.4.0 - 2026-10-23
 
 - Add deterministic Shrake–Rupley solvent-accessible surface area (SASA) for

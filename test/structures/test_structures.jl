@@ -70,3 +70,26 @@ end
     )
     @test only(residue_records(structure)).molecule_type == :rna
 end
+
+@testset "Load all coordinate models" begin
+    fixture = joinpath(@__DIR__, "..", "fixtures", "models.pdb")
+    mktempdir() do directory
+        cif = joinpath(directory, "models.cif")
+        raw = BioStructures.read(fixture, BioStructures.PDBFormat)
+        BioStructures.writemmcif(cif, BioStructures.collectmodels(raw))
+        # Both models reuse serial numbers. Give each a distinct label chain.
+        data = BioStructures.MMCIFDict(cif)
+        labels = data["_atom_site.label_asym_id"]
+        labels .= "X" .* data["_atom_site.pdbx_PDB_model_num"]
+        BioStructures.writemmcif(cif, data)
+        for path in (fixture, cif)
+            structure = load_structure(path)
+            @test structure_summary(structure)["models"] == [1, 2]
+            @test length(structure.atoms) == 8
+            @test length(residue_records(structure)) == 4
+            if path == cif
+                @test all(a -> a.label_chain_id == "X$(a.model_id)", structure.atoms)
+            end
+        end
+    end
+end
