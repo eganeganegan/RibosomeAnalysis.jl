@@ -123,6 +123,46 @@ canonical base. For example, 7K00 contains modified 2MA at 23S position
 identifier missing. The [methodology](methodology.md) explains the sequence
 and annotation assumptions.
 
+### Functional center selections
+
+Select one rRNA copy by author chain. In 4V6F, the 16S chains are BA and
+CA, paired with 23S chains AA and DA respectively.
+
+```julia
+first_copy = select_functional_center(structure, :decoding_center; chain_id="BA")
+second_copy = select_functional_center(structure, :decoding_center; chain_id="CA")
+display(first_copy.anchors)
+display(first_copy.residues)
+println(size(first_copy.residues, 1), " and ", size(second_copy.residues, 1))
+xyz = coordinates(structure, first_copy.contacting_atom_indices)
+```
+
+The default 5 Å cutoff selects 23 and 27 neighboring residues, respectively.
+Use `label_chain_id` and `model_id` to disambiguate repeated author IDs.
+The selection requires every anchor to have coordinates. If the chain is
+unique, you can omit its ID. The same `alignment` options as
+`map_rrna_positions` apply to the chosen copy.
+
+For the 23S chain, use `:peptidyl_transferase_center` or
+`:exit_tunnel_macrolide_site`. In [4V7U](https://www.rcsb.org/structure/4V7U),
+compare the neighbors of A2058 and A2059 with the erythromycin binding site.
+
+```julia
+bound = load_structure("validation/data/4V7U.cif.gz")
+site = select_functional_center(bound, :exit_tunnel_macrolide_site;
+                                chain_id="BA", cutoff=5.0)
+drug = select_ligand(bound; chain_id="BA", residue_name="ERY", residue_number=3136)
+contacts = identify_binding_site(bound, drug; cutoff=5.0)
+shared = intersect(site.residues.residue_key, contacts.residue_keys)
+println([(k.name, k.number) for k in shared])
+```
+
+This returns G2057, A2062, A2503, G2505 and C2611. Set
+`include_anchors=true` to include A2058 and A2059 in the selection.
+`site.atom_indices` contains complete selected residues, while
+`site.contacting_atom_indices` contains the individual atoms inside the
+cutoff. The search includes waters, ions and ligands in the same model.
+
 ## Ligands and sites
 
 Use explicit selection when possible:

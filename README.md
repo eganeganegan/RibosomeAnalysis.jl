@@ -91,7 +91,7 @@ are not silently overwritten.
 - RNA, protein, chain, residue, ligand, and coordinate selections.
 - Bacterial, eukaryotic cytosolic and mitochondrial ribosome component
   identification from mmCIF annotations. Rfam-guided mapping to *E. coli*
-  rrnB positions and selected functional landmarks.
+  rrnB positions and atom and residue selections around functional landmarks.
 - Explicit and metadata-assisted antibiotic identification with user CSV maps.
 - KD-tree binding sites and atom contacts at arbitrary Angstrom cutoffs.
 - Deterministic Shrake–Rupley atom/residue SASA, ligand solvent exposure, and
