@@ -93,6 +93,20 @@ end
             ),
         )
 
+        model_output = joinpath(root, "model2")
+        AnalyzeBindingSiteCLI.main([
+            "--structure",
+            joinpath(@__DIR__, "..", "fixtures", "models.pdb"),
+            "--ligand",
+            "PAR",
+            "--model",
+            "2",
+            "--output",
+            model_output,
+        ])
+        table = CSV.read(joinpath(model_output, "tables", "atomic_contacts.csv"), DataFrame)
+        @test table.distance_angstrom == [4.0]
+
         comparison_output = joinpath(root, "comparison")
         @test isnothing(
             CompareStructuresCLI.main([

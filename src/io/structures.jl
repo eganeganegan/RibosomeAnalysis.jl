@@ -88,11 +88,13 @@ function _mmcif_identifiers(path::AbstractString; gzip::Bool = false)
     label_chain = _cif_column(cif, "_atom_site.label_asym_id", n)
     auth_seq = _cif_column(cif, "_atom_site.auth_seq_id", n)
     label_seq = _cif_column(cif, "_atom_site.label_seq_id", n)
-    out = Dict{Int,NamedTuple}()
+    models = _cif_column(cif, "_atom_site.pdbx_PDB_model_num", n; default = "1")
+    out = Dict{Tuple{Int,Int},NamedTuple}()
     for i in eachindex(ids)
         serial = _parse_int_or_missing(ids[i])
         ismissing(serial) && continue
-        out[serial] = (
+        model_id = coalesce(_parse_int_or_missing(models[i]), 1)
+        out[(model_id, serial)] = (
             author_chain = ismissing(_clean_missing(auth_chain[i])) ? "" :
                            string(auth_chain[i]),
             label_chain = ismissing(_clean_missing(label_chain[i])) ? "" :
@@ -141,16 +143,21 @@ function load_structure(path::AbstractString; identifier::AbstractString = basen
             gzip = gzip,
         )
     end
-    raw_atoms = BioStructures.collectatoms(raw; expand_disordered = true)
+    # collectatoms on a MolecularStructure only visits the default model.
+    raw_atoms = BioStructures.collectatoms(
+        BioStructures.collectmodels(raw);
+        expand_disordered = true,
+    )
     cif_ids, polymers =
         format === :mmcif ? _mmcif_identifiers(path; gzip = gzip) :
-        (Dict{Int,NamedTuple}(), Dict{String,NamedTuple}())
+        (Dict{Tuple{Int,Int},NamedTuple}(), Dict{String,NamedTuple}())
     atoms = Vector{AtomRecord}(undef, length(raw_atoms))
     for (i, atom) in enumerate(raw_atoms)
         serial = BioStructures.serial(atom)
+        model_id = BioStructures.modelnumber(atom)
         ids = get(
             cif_ids,
-            serial,
+            (model_id, serial),
             (
                 author_chain = BioStructures.chainid(atom),
                 label_chain = BioStructures.chainid(atom),
@@ -174,7 +181,7 @@ function load_structure(path::AbstractString; identifier::AbstractString = basen
             ids.label_number,
             BioStructures.inscode(atom),
             BioStructures.altlocid(atom),
-            BioStructures.modelnumber(atom),
+            model_id,
             BioStructures.occupancy(atom),
             BioStructures.tempfactor(atom),
             uppercase(BioStructures.element(atom)),
