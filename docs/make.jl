@@ -8,7 +8,7 @@ makedocs(
     checkdocs = :exports,
     format = Documenter.HTML(
         canonical = "https://eganeganegan.github.io/RibosomeAnalysis.jl/stable/",
-        edit_link = "main",
+        edit_link = "develop",
         prettyurls = get(ENV, "CI", "false") == "true",
     ),
     pages = [
@@ -26,6 +26,6 @@ makedocs(
 
 deploydocs(
     repo = "github.com/eganeganegan/RibosomeAnalysis.jl.git",
-    devbranch = "main",
+    devbranch = "develop",
     push_preview = false,
 )
