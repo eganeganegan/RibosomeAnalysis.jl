@@ -1,14 +1,14 @@
-function _contact_distances(
-    structure,
-    indices,
-    cutoff,
-    include_hydrogen;
-    model_id = nothing,
-)
-    tree = KDTree(coordinates(structure, indices))
+function _ligand_contact_indices(structure, ligand, include_hydrogen)
+    include_hydrogen && return ligand.atom_indices
+    filter(i -> uppercase(structure.atoms[i].element) != "H", ligand.atom_indices)
+end
+
+function _contact_distances(structure, indices, cutoff, include_hydrogen; model_id)
     distances = Dict{Int,Float64}()
+    isempty(indices) && return distances
+    tree = KDTree(coordinates(structure, indices))
     for (i, atom) in enumerate(structure.atoms)
-        !isnothing(model_id) && atom.model_id != model_id && continue
+        atom.model_id != model_id && continue
         !include_hydrogen && uppercase(atom.element) == "H" && continue
         hits = inrange(tree, atom.position, Float64(cutoff))
         isempty(hits) && continue
@@ -28,7 +28,14 @@ function identify_binding_site(
 )
     cutoff > 0 || throw(ArgumentError("cutoff must be positive"))
     ligand_set = Set(ligand.atom_indices)
-    distances = _contact_distances(structure, ligand.atom_indices, cutoff, include_hydrogen)
+    indices = _ligand_contact_indices(structure, ligand, include_hydrogen)
+    distances = _contact_distances(
+        structure,
+        indices,
+        cutoff,
+        include_hydrogen;
+        model_id = ligand.model_id,
+    )
     residues = residue_records(structure)
     keys = ResidueKey[]
     residue_atoms = Vector{Int}[]

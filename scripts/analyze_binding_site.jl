@@ -8,6 +8,7 @@ function main(arguments = ARGS)
             "output",
             "ligand",
             "cutoff",
+            "model",
             "ligand-chain",
             "ligand-residue",
             "probe-radius",
@@ -24,6 +25,7 @@ function main(arguments = ARGS)
     ligand = select_ligand(
         structure;
         residue_name = ligand_name,
+        model_id = parse_option(options, "model", Int),
         chain_id = get(options, "ligand-chain", nothing),
         residue_number = parse_option(options, "ligand-residue", Int),
     )
@@ -73,6 +75,7 @@ function main(arguments = ARGS)
         parameters = Dict(
             "workflow" => "binding_site",
             "ligand" => ligand.identifier,
+            "model_id" => ligand.model_id,
             "cutoff_angstrom" => cutoff,
             "sasa_probe_radius_angstrom" => probe_radius,
             "sasa_sphere_points" => sphere_points,

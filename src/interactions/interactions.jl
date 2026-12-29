@@ -5,15 +5,13 @@ function atomic_contacts(
     heavy_atoms_only::Bool = true,
 )
     cutoff > 0 || throw(ArgumentError("cutoff must be positive"))
-    ligand_indices =
-        heavy_atoms_only ?
-        [i for i in ligand.atom_indices if uppercase(structure.atoms[i].element) != "H"] :
-        ligand.atom_indices
+    ligand_indices = _ligand_contact_indices(structure, ligand, !heavy_atoms_only)
     isempty(ligand_indices) && return ContactRecord[]
     tree = KDTree(coordinates(structure, ligand_indices))
     ligand_set = Set(ligand.atom_indices)
     contacts = ContactRecord[]
     for (i, atom) in enumerate(structure.atoms)
+        atom.model_id == ligand.model_id || continue
         i in ligand_set && continue
         heavy_atoms_only && uppercase(atom.element) == "H" && continue
         for local_j in inrange(tree, atom.position, Float64(cutoff))
