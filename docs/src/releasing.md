@@ -34,11 +34,22 @@ Release tags supply the [stable documentation](https://eganeganegan.github.io/Ri
    before merging. See [Validation](validation.md) for the scope of the checks.
 5. Merge into `main`. Comment `@JuliaRegistrator register` on the release
    commit and follow the registration in Julia General.
-6. Verify that TagBot created the expected tag and GitHub release. Check
-   the stable documentation and archival DOI. If the tag did not trigger
-   a documentation build, run the documentation workflow on the tag.
+6. Verify the tag, GitHub release and archival DOI. After TagBot succeeds,
+   the `release-docs` job starts the documentation workflow on the latest
+   stable release tag if its directory is missing from `gh-pages`. Check
+   that the documentation workflow and Pages deployment both finish and
+   that the stable site shows the new version.
 7. Open a pull request to bring the release changes back into `develop`.
    Set the next development version and start a new Unreleased section.
+
+## Rebuilding release documentation
+
+To retry a failed build or rebuild an existing version, run the following
+command with the published tag in place of `vX.Y.Z`.
+
+```bash
+gh workflow run documentation.yml --ref vX.Y.Z
+```
 
 ## Urgent patches
 

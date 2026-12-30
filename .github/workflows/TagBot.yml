@@ -17,3 +17,32 @@ jobs:
       - uses: JuliaRegistries/TagBot@v1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+
+  release-docs:
+    needs: TagBot
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      # Tags pushed with GITHUB_TOKEN do not trigger push workflows.
+      - name: Publish missing documentation for the latest stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Unexpected release tag: $tag" >&2
+            exit 1
+          fi
+
+          # TagBot can run again without creating a release.
+          versions=$(gh api "repos/$GITHUB_REPOSITORY/git/trees/gh-pages" \
+            --jq '.tree[] | select(.type == "tree") | .path')
+          if grep -Fxq "$tag" <<< "$versions"; then
+            echo "Documentation for $tag is already published."
+            exit 0
+          fi
+
+          gh workflow run documentation.yml --repo "$GITHUB_REPOSITORY" --ref "$tag"
