@@ -174,3 +174,53 @@ function ribosome_landmarks(
     end
     result
 end
+
+"""
+    match_rrna_positions(reference, target; positions=nothing, alignment=:auto,
+                         reference_alignment=alignment, target_alignment=alignment)
+
+Compare two rRNA components of the same kind at shared E. coli rrnB positions.
+Each component is mapped independently with [`map_rrna_positions`](@ref).
+Use the side-specific keywords for different alignments. Requested positions
+retain their order and duplicates. By default all rrnB positions are included.
+
+The `reference_` and `target_` columns retain each mapping and its status.
+`correspondence` compares the two query bases directly. It is `:unmapped` if
+either position is unassigned, `:unknown_base` for an assigned N, and otherwise
+`:match` or `:substitution`. `both_observed` requires coordinates on both sides.
+Query-only insertions have no rrnB position and do not add rows.
+"""
+function match_rrna_positions(
+    reference::RibosomeComponent,
+    target::RibosomeComponent;
+    positions = nothing,
+    alignment = :auto,
+    reference_alignment = alignment,
+    target_alignment = alignment,
+)
+    reference.kind == target.kind ||
+        throw(ArgumentError("Expected two components of the same rRNA kind"))
+    left = map_rrna_positions(reference; positions, alignment = reference_alignment)
+    # Use the first mapping's ordered positions so repeated requests stay one-to-one.
+    right = map_rrna_positions(
+        target;
+        positions = left.ecoli_position,
+        alignment = target_alignment,
+    )
+    result = select(left, :kind, :ecoli_position, :ecoli_base)
+    result.correspondence = Symbol[
+        ismissing(a) || ismissing(b) ? :unmapped :
+        a == 'N' || b == 'N' ? :unknown_base : a == b ? :match : :substitution for
+        (a, b) in zip(left.query_base, right.query_base)
+    ]
+    result.both_observed =
+        .!ismissing.(left.author_residue_number) .&
+        .!ismissing.(right.author_residue_number)
+    for (prefix, table) in (("reference_", left), ("target_", right))
+        for column in propertynames(table)
+            column in (:kind, :ecoli_position, :ecoli_base) && continue
+            result[!, Symbol(prefix, column)] = table[!, column]
+        end
+    end
+    result
+end

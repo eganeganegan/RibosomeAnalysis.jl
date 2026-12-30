@@ -36,6 +36,7 @@ ecoli_rrna_reference
 RrnaAlignment
 rfam_alignment
 map_rrna_positions
+match_rrna_positions
 ribosome_landmarks
 FunctionalCenter
 select_functional_center
