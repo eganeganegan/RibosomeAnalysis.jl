@@ -259,7 +259,9 @@ Compute coordinate RMSD, optionally performing a Kabsch superposition first.
     align_structures(reference, target; kwargs...)
 
 Match polymer residues, fit corresponding atoms, and return an AlignmentResult
-with coverage and unmatched-residue diagnostics.
+with coverage and unmatched-residue diagnostics. For multi-model inputs, set
+`reference_model_id` and `target_model_id` for the corresponding sides.
+Explicit residue pairs must belong to the selected models.
 """ align_structures
 
 @doc """

@@ -112,17 +112,35 @@ function _needleman_wunsch(a::AbstractVector, b::AbstractVector; kwargs...)
     reverse!(pairs)
 end
 
-function _polymer_residues(structure::StructureData, chain_id::String)
-    [
-        r for r in residue_records(structure) if
-        r.key.chain_id == chain_id && r.molecule_type in (:rna, :protein)
-    ]
+function _comparison_records(structure, model_id, side)
+    records = residue_records(structure)
+    if isnothing(model_id)
+        length(unique(r.key.model_id for r in records)) == 1 ||
+            throw(ArgumentError("Expected one $side model. Specify $(side)_model_id."))
+    else
+        filter!(r -> r.key.model_id == model_id, records)
+        isempty(records) && throw(ArgumentError("No $side model $model_id"))
+    end
+    records
 end
 
-function _polymer_chain_types(structure::StructureData)
+_is_polymer(r) = r.molecule_type in (:rna, :protein)
+
+function _polymer_residues(structure, records, chain_id)
+    chain = [r for r in records if r.key.chain_id == chain_id && _is_polymer(r)]
+    labels = Set(structure.atoms[i].label_chain_id for r in chain for i in r.atom_indices)
+    length(labels) <= 1 || throw(
+        ArgumentError(
+            "Author chain $(repr(chain_id)) contains multiple polymer label chains. Select a single copy before alignment.",
+        ),
+    )
+    chain
+end
+
+function _polymer_chain_types(records)
     result = Dict{String,Set{Symbol}}()
-    for residue in residue_records(structure)
-        residue.molecule_type in (:rna, :protein) || continue
+    for residue in records
+        _is_polymer(residue) || continue
         push!(get!(result, residue.key.chain_id, Set{Symbol}()), residue.molecule_type)
     end
     return result
@@ -182,13 +200,16 @@ function _normalize_chain_map(
 end
 
 """
-    match_residues(reference, target; chain_map=nothing)
+    match_residues(reference, target; chain_map=nothing, reference_model_id=nothing,
+                   target_model_id=nothing)
 
 Match RNA and protein residues by global sequence alignment within corresponding
 chains. With no `chain_map`, identical chain IDs are paired only when their
 polymer types agree. An explicit map must refer to existing polymer chains, be
 one-to-one, and pair compatible polymer types.
 
+Select one model per input when multiple models are present. A mapped author
+chain must identify a single polymer label chain within its model.
 Known residues are compared by their one-letter identity. Unrecognized or
 modified residues match only when their case-normalized residue names agree.
 Return matched residue pairs and the unmatched residue keys from both inputs.
@@ -197,9 +218,17 @@ function match_residues(
     reference::StructureData,
     target::StructureData;
     chain_map::Union{Nothing,AbstractDict} = nothing,
+    reference_model_id::Union{Nothing,Int} = nothing,
+    target_model_id::Union{Nothing,Int} = nothing,
 )
-    reference_types = _polymer_chain_types(reference)
-    target_types = _polymer_chain_types(target)
+    ref_records = _comparison_records(reference, reference_model_id, "reference")
+    target_records = _comparison_records(target, target_model_id, "target")
+    _match_residues(reference, target, ref_records, target_records, chain_map)
+end
+
+function _match_residues(reference, target, ref_records, target_records, chain_map)
+    reference_types = _polymer_chain_types(ref_records)
+    target_types = _polymer_chain_types(target_records)
     ref_chains = sort!(collect(keys(reference_types)))
     mapping = if isnothing(chain_map)
         Dict(
@@ -215,8 +244,8 @@ function match_residues(
     for ref_chain in ref_chains
         haskey(mapping, ref_chain) || continue
         target_chain = mapping[ref_chain]
-        a = _polymer_residues(reference, ref_chain)
-        b = _polymer_residues(target, target_chain)
+        a = _polymer_residues(reference, ref_records, ref_chain)
+        b = _polymer_residues(target, target_records, target_chain)
         isempty(a) && continue
         isempty(b) && continue
         seq_a = _residue_alignment_token.(a)
@@ -228,11 +257,8 @@ function match_residues(
             push!(used_target, b[j].key)
         end
     end
-    all_ref = Set(
-        r.key for r in residue_records(reference) if r.molecule_type in (:rna, :protein)
-    )
-    all_target =
-        Set(r.key for r in residue_records(target) if r.molecule_type in (:rna, :protein))
+    all_ref = Set(r.key for r in ref_records if _is_polymer(r))
+    all_target = Set(r.key for r in target_records if _is_polymer(r))
     matched,
     sort!(collect(setdiff(all_ref, used_reference))),
     sort!(collect(setdiff(all_target, used_target)))
@@ -256,11 +282,50 @@ function align_structures(
     chain_map::Union{Nothing,AbstractDict} = nothing,
     atom_names::Union{Nothing,AbstractVector} = nothing,
     residue_pairs = nothing,
+    reference_model_id::Union{Nothing,Int} = nothing,
+    target_model_id::Union{Nothing,Int} = nothing,
 )
-    pairs, unmatched_ref, unmatched_target =
-        isnothing(residue_pairs) ?
-        match_residues(reference, target; chain_map = chain_map) :
-        (collect(residue_pairs), ResidueKey[], ResidueKey[])
+    ref_records = _comparison_records(reference, reference_model_id, "reference")
+    target_records = _comparison_records(target, target_model_id, "target")
+    pairs, unmatched_ref, unmatched_target = if isnothing(residue_pairs)
+        _match_residues(reference, target, ref_records, target_records, chain_map)
+    else
+        explicit = collect(residue_pairs)
+        for (a, b) in explicit
+            for (structure, r, records) in
+                ((reference, a, ref_records), (target, b, target_records))
+                r.key.model_id == first(records).key.model_id && all(
+                    i -> residue_key(structure.atoms[i]) == r.key,
+                    r.atom_indices,
+                ) || throw(
+                    ArgumentError("Residue pair does not belong to the selected model"),
+                )
+            end
+        end
+        (explicit, ResidueKey[], ResidueKey[])
+    end
+    _fit_residues(
+        reference,
+        target,
+        ref_records,
+        target_records,
+        pairs,
+        unmatched_ref,
+        unmatched_target,
+        atom_names,
+    )
+end
+
+function _fit_residues(
+    reference,
+    target,
+    ref_records,
+    target_records,
+    pairs,
+    unmatched_ref,
+    unmatched_target,
+    atom_names,
+)
     ref_indices, target_indices = Int[], Int[]
     for (ref_residue, target_residue) in pairs
         ref_atoms = _atom_by_name(reference, ref_residue)
@@ -282,10 +347,8 @@ function align_structures(
     )
     rotation, translation, value =
         kabsch(coordinates(reference, ref_indices), coordinates(target, target_indices))
-    reference_polymer_count =
-        count(r -> r.molecule_type in (:rna, :protein), residue_records(reference))
-    target_polymer_count =
-        count(r -> r.molecule_type in (:rna, :protein), residue_records(target))
+    reference_polymer_count = count(_is_polymer, ref_records)
+    target_polymer_count = count(_is_polymer, target_records)
     denominator = max(reference_polymer_count, target_polymer_count)
     coverage = denominator == 0 ? 0.0 : length(pairs) / denominator
     AlignmentResult(

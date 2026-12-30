@@ -251,6 +251,16 @@ fit = align_structures(reference, target;
                        chain_map=Dict("author_chain_A" => "author_chain_B"))
 ```
 
+For a multi-model input, specify the model on that side in both
+`match_residues` and `align_structures`. For example, compare two models
+of the same structure with
+`align_structures(structure, structure; reference_model_id=1, target_model_id=2)`.
+The CLI accepts `--reference-model 1 --target-model 2`. Binding-site
+comparisons use each ligand's model automatically. Atom indices refer to the
+original input. Coverage and unmatched residues refer to the selected models.
+A mapped author chain that contains several polymer label chains is ambiguous.
+Select a single polymer copy before fitting it.
+
 Residues are globally sequence-aligned inside paired chains; only chemically
 compatible matches are retained. Explicit chain maps must be one-to-one and
 cannot pair RNA with protein. Without a map, identical chain IDs are paired
