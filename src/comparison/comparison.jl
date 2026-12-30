@@ -9,14 +9,9 @@ function _contact_summary(contacts)
     counts, minimum_distances
 end
 
-function _comparison_residue_pairs(
-    reference::StructureData,
-    target::StructureData;
-    chain_map = nothing,
-)
-    pairs, _, _ = match_residues(reference, target; chain_map = chain_map)
-    target_by_key = Dict(residue.key => residue for residue in residue_records(target))
-    for reference_residue in residue_records(reference)
+function _add_nonpolymer_pairs!(pairs, ref_records, target_records)
+    target_by_key = Dict(residue.key => residue for residue in target_records)
+    for reference_residue in ref_records
         reference_residue.molecule_type in (:rna, :protein) && continue
         target_residue = get(target_by_key, reference_residue.key, nothing)
         isnothing(target_residue) && continue
@@ -130,12 +125,25 @@ function compare_binding_sites(
     cutoff::Real = 5.0,
     chain_map = nothing,
 )
-    alignment = align_structures(reference, target; chain_map = chain_map)
+    ref_records = _comparison_records(reference, reference_ligand.model_id, "reference")
+    target_records = _comparison_records(target, target_ligand.model_id, "target")
+    residue_pairs, unmatched_ref, unmatched_target =
+        _match_residues(reference, target, ref_records, target_records, chain_map)
+    alignment = _fit_residues(
+        reference,
+        target,
+        ref_records,
+        target_records,
+        residue_pairs,
+        unmatched_ref,
+        unmatched_target,
+        nothing,
+    )
     reference_site = identify_binding_site(reference, reference_ligand; cutoff = cutoff)
     target_site = identify_binding_site(target, target_ligand; cutoff = cutoff)
     reference_contacts = atomic_contacts(reference, reference_ligand; cutoff = cutoff)
     target_contacts = atomic_contacts(target, target_ligand; cutoff = cutoff)
-    residue_pairs = _comparison_residue_pairs(reference, target; chain_map = chain_map)
+    _add_nonpolymer_pairs!(residue_pairs, ref_records, target_records)
     reference_site_keys = Set(reference_site.residue_keys)
     target_site_keys = Set(target_site.residue_keys)
     site_atom_pairs = [

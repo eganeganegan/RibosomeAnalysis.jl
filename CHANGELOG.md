@@ -2,6 +2,12 @@
 
 ## Unreleased (0.6.0)
 
+### Fixed
+
+- Restrict comparisons to one model per input. For multi-model structures,
+  specify the model IDs when matching or fitting. Binding-site comparisons
+  use the selected ligand models.
+
 ## 0.5.0 - 2026-12-29
 
 ### Added

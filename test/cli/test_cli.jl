@@ -107,6 +107,37 @@ end
         table = CSV.read(joinpath(model_output, "tables", "atomic_contacts.csv"), DataFrame)
         @test table.distance_angstrom == [4.0]
 
+        ensemble_path = joinpath(root, "models.pdb")
+        atoms = filter(
+            line -> startswith(line, "ATOM") || startswith(line, "HETATM"),
+            readlines(fixture),
+        )
+        open(ensemble_path, "w") do io
+            for model = 1:2
+                println(io, "MODEL        $model")
+                foreach(line -> println(io, line), atoms)
+                println(io, "ENDMDL")
+            end
+            println(io, "END")
+        end
+        selection = [
+            "--reference",
+            ensemble_path,
+            "--target",
+            ensemble_path,
+            "--output",
+            joinpath(root, "models"),
+        ]
+        @test_throws ArgumentError CompareStructuresCLI.main(selection)
+        CompareStructuresCLI.main(
+            vcat(selection, ["--reference-model", "1", "--target-model", "2"]),
+        )
+        metadata = RibosomeAnalysis.JSON3.read(
+            read(joinpath(root, "models", "metadata.json"), String),
+        )
+        @test metadata.parameters.reference_model_id == 1
+        @test metadata.parameters.target_model_id == 2
+
         comparison_output = joinpath(root, "comparison")
         @test isnothing(
             CompareStructuresCLI.main([
