@@ -197,6 +197,23 @@ function validate_eukaryotic_components(directory, manifest)
     end
 end
 
+function validate_rrna_correspondence(components)
+    first_copy = only(c for c in components if c.author_chain_id == "BA")
+    second_copy = only(c for c in components if c.author_chain_id == "CA")
+    rows = match_rrna_positions(first_copy, second_copy; positions = [1, 184, 185, 1492])
+    @test rows.correspondence[1] == :unmapped
+    @test rows.reference_status[1] == :outside_coverage
+    @test rows.reference_insertion_code[2:3] == ['E', 'F']
+    @test rows.target_insertion_code[2:3] == ['E', 'F']
+    @test rows.reference_label_seq_id[4] == 1466
+    @test rows.target_label_seq_id[4] == 1465
+    @test rows.reference_author_residue_number[4] ==
+          rows.target_author_residue_number[4] ==
+          1492
+    @test rows.correspondence[4] == :match
+    @test rows.both_observed[4]
+end
+
 function main(arguments = ARGS)
     data_directory =
         isempty(arguments) ? joinpath(@__DIR__, "data") : abspath(first(arguments))
@@ -288,6 +305,7 @@ function main(arguments = ARGS)
     @testset "RCSB 4V6F cross-species numbering" begin
         structure = load_structure(verified_path(data_directory, manifest, "4V6F_cif"))
         components = identify_ribosome_components(structure)
+        validate_rrna_correspondence(components)
         @test count(c -> c.kind == :ribosomal_protein, components) == 100
         @test count(c -> c.kind == :tRNA, components) == 6
         @test count(c -> c.kind == :mRNA, components) == 2

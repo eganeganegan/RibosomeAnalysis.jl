@@ -95,6 +95,7 @@ export RibosomeComponent,
     identify_ribosome_components,
     ecoli_rrna_reference,
     map_rrna_positions,
+    match_rrna_positions,
     ribosome_landmarks,
     FunctionalCenter,
     select_functional_center

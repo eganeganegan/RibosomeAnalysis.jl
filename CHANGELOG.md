@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased (0.6.0)
+### Added
+
+- Compare two rRNA copies by *E. coli* rrnB position with
+  `match_rrna_positions`. The result reports base agreement, mapping
+  status and coordinate availability for each position.
 
 ## 0.5.0 - 2026-12-29
 

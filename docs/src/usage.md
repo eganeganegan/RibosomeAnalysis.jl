@@ -123,6 +123,30 @@ canonical base. For example, 7K00 contains modified 2MA at 23S position
 identifier missing. The [methodology](methodology.md) explains the sequence
 and annotation assumptions.
 
+### Comparing two rRNA copies
+
+Compare the two 16S components in 4V6F at the same rrnB positions.
+
+```julia
+first_ssu = only(c for c in components if c.author_chain_id == "BA")
+second_ssu = only(c for c in components if c.author_chain_id == "CA")
+pairs = match_rrna_positions(first_ssu, second_ssu; positions=[1, 184, 185, 1492])
+display(pairs[:, [:ecoli_position, :reference_label_seq_id, :target_label_seq_id,
+                  :correspondence, :both_observed]])
+```
+
+At rrnB position 1492 the label sequence IDs are 1466 and 1465. Both copies
+have coordinates and the bases match. Position 1 is unmapped. Inspect
+`reference_status` and `target_status` to see why a position was excluded.
+These columns describe each copy relative to rrnB. The `correspondence`
+column compares the two copies directly. An identical substitution in both
+copies therefore counts as a match.
+
+Use `both_observed` to find positions with coordinates on both sides.
+Check atom availability and modified residue names before fitting.
+To use different mappings for the two copies, supply `reference_alignment`
+and `target_alignment` with the same options as `map_rrna_positions`.
+
 ### Functional center selections
 
 Select one rRNA copy by author chain. In 4V6F, the 16S chains are BA and
