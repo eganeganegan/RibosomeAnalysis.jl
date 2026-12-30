@@ -187,6 +187,36 @@ This returns G2057, A2062, A2503, G2505 and C2611. Set
 `site.contacting_atom_indices` contains the individual atoms inside the
 cutoff. The search includes waters, ions and ligands in the same model.
 
+### Comparing functional centers
+
+Compare the two decoding centers in the 4V6F structure loaded above.
+
+```julia
+comparison = compare_functional_centers(structure, structure, :decoding_center;
+    reference_chain="BA", target_chain="CA", cutoff=5.0)
+display(comparison.fits[:, [:scope, :status, :fit_atoms, :center_rmsd_angstrom]])
+display(comparison.residues[comparison.residues.is_anchor, :])
+```
+
+The 5 Å neighborhoods contain 12 and 11 residues of the selected 16S copies,
+including the three anchors. Eleven positions contribute 44 shared backbone
+atoms. Their RMSD is 0.684 Å after the global fit, 0.663 Å after the local
+fit and 0.758 Å after the anchor fit. See [Alignment and RMSD](methodology.md#Alignment-and-RMSD)
+for the fit definitions.
+
+Use `reference_model_id`, `target_model_id`, `reference_label_chain_id` and
+`target_label_chain_id` to distinguish repeated copies. Pass separate
+structures to compare deposits. The membership columns are `false` for
+observed positions outside the cutoff and `missing` for positions without
+an assigned, observed residue. Inspect the mapping statuses before
+interpreting a difference.
+
+Run the worked example after downloading the public structures.
+
+```bash
+julia --project=. examples/functional_center_comparison.jl validation/data/4V6F.cif.gz
+```
+
 ## Ligands and sites
 
 Use explicit selection when possible:

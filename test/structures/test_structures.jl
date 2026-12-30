@@ -2,6 +2,10 @@
     fixture = joinpath(@__DIR__, "..", "fixtures", "synthetic.pdb")
     structure = load_structure(fixture)
     @test length(structure.atoms) == 14
+    @test size(coordinates(structure, Int[])) == (3, 0)
+    @test size(coordinates(structure, [1])) == (3, 1)
+    @test coordinates(structure) isa Matrix{Float64}
+    @test coordinates(structure, [2, 1])[:, 1] == structure.atoms[2].position
     @test structure.metadata.format == :pdb
     @test length(rna_atoms(structure)) == 5
     @test length(protein_atoms(structure)) == 4

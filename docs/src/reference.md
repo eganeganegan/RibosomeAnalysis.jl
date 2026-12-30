@@ -40,6 +40,7 @@ match_rrna_positions
 ribosome_landmarks
 FunctionalCenter
 select_functional_center
+compare_functional_centers
 ```
 
 ## Ligands, sites, and interactions

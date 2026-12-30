@@ -15,6 +15,8 @@ complete scientific validation.
   author IDs, insertion codes, substitutions, gaps and ambiguous alignments.
 - Functional center selection with exact cutoff boundaries, duplicated chain
   IDs, multiple models, missing anchors and optional hydrogen inclusion.
+- Functional center comparisons under rigid transformations, a known 1 Å
+  displacement, missing atoms, cutoff changes and collinear anchors.
 - Centroid, radius of gyration, extent, contact density, and pairwise counts for
   analytic coordinate sets.
 - Shrake–Rupley SASA for an isolated sphere and two analytically overlapping

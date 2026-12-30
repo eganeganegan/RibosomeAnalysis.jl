@@ -1,17 +1,23 @@
 # Changelog
 
 ## Unreleased (0.6.0)
+
 ### Added
 
 - Compare two rRNA copies by *E. coli* rrnB position with
   `match_rrna_positions`. The result reports base agreement, mapping
   status and coordinate availability for each position.
+- Compare rRNA functional centers after global, local and anchor fits with
+  `compare_functional_centers`. Report coverage, common atom counts,
+  center RMSD and per-residue displacements.
 
 ### Fixed
 
 - Restrict comparisons to one model per input. For multi-model structures,
   specify the model IDs when matching or fitting. Binding-site comparisons
   use the selected ligand models.
+- Return a dense 3 × N coordinate matrix for all selections, including
+  single atoms, to avoid compiling a new matrix type for each atom count.
 
 ## 0.5.0 - 2026-12-29
 

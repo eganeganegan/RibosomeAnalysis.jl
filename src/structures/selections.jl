@@ -28,8 +28,9 @@ const STANDARD_PROTEIN = Set([
 const WATER_NAMES = Set(["HOH", "WAT", "H2O", "DOD"])
 const ION_NAMES = Set(["MG", "MN", "ZN", "CA", "NA", "K", "CL", "FE", "CO", "CU", "NI"])
 
+# A dynamic matrix keeps the number of selected atoms out of the compiled type.
 coordinates(atoms::AbstractVector{AtomRecord}) =
-    isempty(atoms) ? zeros(3, 0) : reduce(hcat, (a.position for a in atoms))
+    isempty(atoms) ? zeros(3, 0) : stack(a -> a.position, atoms)
 coordinates(
     structure::StructureData,
     indices::AbstractVector{<:Integer} = eachindex(structure.atoms),
