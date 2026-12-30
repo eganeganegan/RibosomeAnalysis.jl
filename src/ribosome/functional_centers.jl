@@ -83,6 +83,22 @@ function select_functional_center(
     include_anchors::Bool = false,
     include_hydrogen::Bool = false,
 )
+    component =
+        _center_component(structure, landmark, cutoff, chain_id, label_chain_id, model_id)
+    positions = _RIBOSOME_LANDMARKS[landmark].positions
+    anchors = map_rrna_positions(component; positions, alignment)
+    _select_center(
+        structure,
+        component,
+        landmark,
+        anchors,
+        cutoff,
+        include_anchors,
+        include_hydrogen,
+    )
+end
+
+function _center_component(structure, landmark, cutoff, chain_id, label_chain_id, model_id)
     haskey(_RIBOSOME_LANDMARKS, landmark) || throw(
         ArgumentError(
             "Unknown landmark $landmark. Choose from $(keys(_RIBOSOME_LANDMARKS))",
@@ -103,8 +119,18 @@ function select_functional_center(
             "Multiple $(spec.kind) copies match. Specify chain_id, label_chain_id or model_id.",
         ),
     )
-    component = only(copies)
-    anchors = map_rrna_positions(component; positions = spec.positions, alignment)
+    only(copies)
+end
+
+function _select_center(
+    structure,
+    component,
+    landmark,
+    anchors,
+    cutoff,
+    include_anchors,
+    include_hydrogen,
+)
     for row in eachrow(anchors)
         ismissing(row.author_residue_number) && throw(
             ArgumentError(

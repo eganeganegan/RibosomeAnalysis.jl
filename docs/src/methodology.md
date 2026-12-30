@@ -125,6 +125,34 @@ never the sole basis for correspondence. Identical chain IDs are an automatic
 convenience, not evidence of homology. Cross-species homology and modified
 residue equivalence need external biological validation.
 
+### Functional center fits
+
+Each selected rRNA copy maps independently to rrnB. The comparison pairs
+observed positions by rrnB number, including substitutions. Each position
+contributes the requested atom names present in both copies, by default
+P, C4', C3' and O3'. For a repeated atom name the highest occupancy wins,
+with the first atom retained on ties. The heavy-atom cutoff defines center
+membership independently of the names used for fitting.
+
+| Scope | Atoms used to fit the target to the reference |
+|:--|:--|
+| `:global` | All paired atoms in the selected rRNA copies |
+| `:local` | Paired atoms in residues inside both centers, including anchors |
+| `:anchors` | Paired atoms of the mapped landmarks |
+
+Each fit reports RMSD on its own fitting atoms and on the same local atom
+set. Per-residue displacements are RMS distances over the paired atoms of
+that residue after the indicated transform. No additional residue fit is
+applied. Fewer than three atom pairs or a cross-covariance rank below two
+leave the transform and distances missing. Review the fit status and atom
+counts before comparing results.
+
+Coverage counts positions inside both centers with at least one paired atom,
+divided by the larger selected rRNA residue count. Unmapped neighbors on
+that copy count toward the denominator. Other polymers, ligands, ions and
+waters remain available in the center selections but do not contribute to
+the fit. A lower local RMSD can reflect the choice of fitting atoms alone.
+
 ## Geometry and solvent accessibility
 
 Centroid, radius of gyration, axis-aligned extent, pairwise-distance summaries,

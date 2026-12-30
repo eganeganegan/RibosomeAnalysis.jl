@@ -207,6 +207,10 @@ function match_rrna_positions(
         positions = left.ecoli_position,
         alignment = target_alignment,
     )
+    _paired_rrna_table(left, right)
+end
+
+function _paired_rrna_table(left, right)
     result = select(left, :kind, :ecoli_position, :ecoli_base)
     result.correspondence = Symbol[
         ismissing(a) || ismissing(b) ? :unmapped :

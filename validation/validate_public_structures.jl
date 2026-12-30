@@ -306,6 +306,20 @@ function main(arguments = ARGS)
         structure = load_structure(verified_path(data_directory, manifest, "4V6F_cif"))
         components = identify_ribosome_components(structure)
         validate_rrna_correspondence(components)
+        comparison = compare_functional_centers(
+            structure,
+            structure,
+            :decoding_center;
+            reference_chain = "BA",
+            target_chain = "CA",
+        )
+        @test comparison.matched_residues == 11
+        @test comparison.correspondence_coverage ≈ 11 / 12
+        @test comparison.matched_atoms == 44
+        @test comparison.fits.fit_atoms == [5967, 44, 12]
+        # Independent NumPy SVD on the same atom pairs, in global, local and anchor order.
+        @test comparison.fits.center_rmsd_angstrom ≈
+              [0.6844330254, 0.6632646094, 0.7584149025] atol = 1e-8
         @test count(c -> c.kind == :ribosomal_protein, components) == 100
         @test count(c -> c.kind == :tRNA, components) == 6
         @test count(c -> c.kind == :mRNA, components) == 2
