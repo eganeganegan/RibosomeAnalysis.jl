@@ -153,6 +153,34 @@ that copy count toward the denominator. Other polymers, ligands, ions and
 waters remain available in the center selections but do not contribute to
 the fit. A lower local RMSD can reflect the choice of fitting atoms alone.
 
+### Contact changes
+
+Each neighborhood includes the anchors and all selected residues in the
+specified model. For every pair of distinct residues, the contact distance
+is the shortest distance between their heavy atoms, including atoms outside
+the selection radius. All deposited alternate locations participate.
+Sequential and covalently linked residues are eligible. No superposition
+is needed for these within-structure distances.
+
+A pair enters the comparison once if both residues belong to the same
+neighborhood and meet the contact cutoff in at least one input. The
+corresponding distance in the other input is measured even if a residue
+has moved outside its neighborhood. Distances exactly at the cutoff count.
+
+| Change | Criterion |
+|:--|:--|
+| `:conserved` | A residue contact is observed in both structures. The closest atom names may differ. |
+| `:gained` | Only the target has a contact and the change can be checked. |
+| `:lost` | Only the reference has a contact and the change can be checked. |
+| `:unresolved` | A partner or the atoms needed to assess the change are unavailable. |
+
+For gains and losses, at least one contacting atom pair must have both
+names present on the corresponding residues in the other structure.
+The `reason` field distinguishes missing counterparts, residues with no
+heavy atoms and unavailable atom names. This check cannot guarantee atom
+completeness or chemical equivalence. Distance differences are target
+minus reference in Å. A geometric contact alone does not establish a bond.
+
 ## Geometry and solvent accessibility
 
 Centroid, radius of gyration, axis-aligned extent, pairwise-distance summaries,

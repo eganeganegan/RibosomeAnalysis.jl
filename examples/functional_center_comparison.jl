@@ -33,3 +33,27 @@ display(
         ],
     ],
 )
+
+network = compare_functional_center_contacts(
+    structure,
+    structure,
+    :decoding_center;
+    reference_chain = "BA",
+    target_chain = "CA",
+    cutoff = 5.0,
+    contact_cutoff = 4.0,
+)
+println(network.counts)
+changes = filter(row -> row.change in (:gained, :lost), network.contacts)
+display(
+    changes[
+        :,
+        [
+            :ecoli_position_1,
+            :ecoli_position_2,
+            :change,
+            :reference_distance_angstrom,
+            :target_distance_angstrom,
+        ],
+    ],
+)

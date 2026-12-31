@@ -214,6 +214,59 @@ function validate_rrna_correspondence(components)
     @test rows.both_observed[4]
 end
 
+function validate_center_contacts(structure)
+    result = compare_functional_center_contacts(
+        structure,
+        structure,
+        :decoding_center;
+        reference_chain = "BA",
+        target_chain = "CA",
+    )
+    @test result.counts == (conserved = 19, gained = 2, lost = 2, unresolved = 98)
+    rows = result.contacts
+    changed = filter(r -> r.change in (:lost, :gained), rows)
+    @test collect(
+        zip(changed.ecoli_position_1, changed.ecoli_position_2, changed.change),
+    ) == [(517, 529, :lost), (517, 532, :gained), (518, 1492, :lost), (519, 1492, :gained)]
+
+    # Enumerate all pairs directly, independently of the contact search tree.
+    residues = result.residues
+    expected = Set{Tuple{Int,Int}}()
+    for (groups, selected, distances) in (
+        (
+            residues.reference_atoms,
+            residues.reference_in_center,
+            rows.reference_distance_angstrom,
+        ),
+        (residues.target_atoms, residues.target_in_center, rows.target_distance_angstrom),
+    )
+        function distance(i, j)
+            minimum(
+                (
+                    sqrt(
+                        sum(
+                            abs2,
+                            structure.atoms[p].position - structure.atoms[q].position,
+                        ),
+                    ) for p in groups[i], q in groups[j]
+                );
+                init = Inf,
+            )
+        end
+        for i in eachindex(groups), j = i+1:length(groups)
+            selected[i] === true &&
+                selected[j] === true &&
+                distance(i, j) <= 4.0 &&
+                push!(expected, (i, j))
+        end
+        for (i, j, d) in zip(rows.residue_1, rows.residue_2, distances)
+            actual = distance(i, j)
+            @test isfinite(actual) ? d ≈ actual : ismissing(d)
+        end
+    end
+    @test collect(zip(rows.residue_1, rows.residue_2)) == sort!(collect(expected))
+end
+
 function main(arguments = ARGS)
     data_directory =
         isempty(arguments) ? joinpath(@__DIR__, "data") : abspath(first(arguments))
@@ -306,6 +359,7 @@ function main(arguments = ARGS)
         structure = load_structure(verified_path(data_directory, manifest, "4V6F_cif"))
         components = identify_ribosome_components(structure)
         validate_rrna_correspondence(components)
+        validate_center_contacts(structure)
         comparison = compare_functional_centers(
             structure,
             structure,

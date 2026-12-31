@@ -17,6 +17,8 @@ complete scientific validation.
   IDs, multiple models, missing anchors and optional hydrogen inclusion.
 - Functional center comparisons under rigid transformations, a known 1 Å
   displacement, missing atoms, cutoff changes and collinear anchors.
+- Functional center contacts at the cutoff, reversed comparisons, incomplete
+  atom sets and explicit protein and ligand residue maps.
 - Centroid, radius of gyration, extent, contact density, and pairwise counts for
   analytic coordinate sets.
 - Shrake–Rupley SASA for an isolated sphere and two analytically overlapping
@@ -132,6 +134,12 @@ the anchor residues excluded. The chain pairs are author IDs for 16S / 23S.
 | 4V7U | CA / DA | 11 / 103 | 20 / 145 | 21 / 83 |
 | 4V6F | BA / AA | 23 / 155 | 27 / 151 | 17 / 82 |
 | 4V6F | CA / DA | 27 / 169 | 33 / 167 | 20 / 82 |
+
+For the 4V6F decoding centers BA and CA, the public suite also enumerates
+all unordered residue pairs directly and checks the contact search and
+minimum distances. At a 5 Å neighborhood radius and 4 Å contact cutoff,
+19 contacts are conserved, two gained and two lost. Another 98 observations
+are unresolved without additional residue correspondence.
 
 In 4V7U, erythromycin (BA 3136, label WJ) lies 2.525 Å from the nearest
 macrolide-site anchor in chain BA. Both A2058 and A2059 lie within 5 Å

@@ -42,6 +42,7 @@ include("visualization/plots.jl")
 include("io/results.jl")
 include("comparison/comparison.jl")
 include("comparison/functional_centers.jl")
+include("comparison/functional_center_contacts.jl")
 include("api_docs.jl")
 
 export AtomRecord,
@@ -100,7 +101,8 @@ export RibosomeComponent,
     ribosome_landmarks,
     FunctionalCenter,
     select_functional_center,
-    compare_functional_centers
+    compare_functional_centers,
+    compare_functional_center_contacts
 export trajectory_rmsd,
     trajectory_rmsf,
     residue_rmsf,
