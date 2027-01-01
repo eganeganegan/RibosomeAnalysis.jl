@@ -265,8 +265,9 @@ julia --project=. scripts/compare_functional_centers.jl \
 
 Omit `--figure` for tables alone. Install [CairoMakie](installation.md#Optional-plotting)
 for `png`, `svg` or `pdf`. The contact map shows only pairs with two rrnB
-positions. Each pair appears twice by symmetry and counts once. The bars show
-displacements for positions in either center. Use `--fit global`, `local` or
+positions. Each pair appears once below the diagonal. Labels use the
+E. coli rrnB base and position. The bars show RMS displacements for
+positions in either center. NA indicates an unavailable displacement. Use `--fit global`, `local` or
 `anchors` to change the bars. All fits are saved regardless of the figure.
 
 Other landmarks are `peptidyl_transferase_center` and `exit_tunnel_macrolide_site`.
