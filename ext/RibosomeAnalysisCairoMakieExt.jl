@@ -3,6 +3,7 @@ module RibosomeAnalysisCairoMakieExt
 using CairoMakie
 import RibosomeAnalysis:
     plot_binding_site_comparison,
+    plot_functional_center_comparison,
     plot_cluster_populations,
     plot_contact_heatmap,
     plot_distance_distribution,
@@ -289,5 +290,7 @@ function plot_residue_sasa(
     barplot!(axis, positions, values; color = :steelblue)
     _save_figure(figure, path)
 end
+
+include("functional_center_comparison.jl")
 
 end

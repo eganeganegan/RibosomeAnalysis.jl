@@ -134,6 +134,7 @@ export plot_rmsd,
     plot_distance_distribution,
     plot_cluster_populations,
     plot_binding_site_comparison,
+    plot_functional_center_comparison,
     plot_state_metric,
     plot_state_ensemble,
     plot_residue_sasa

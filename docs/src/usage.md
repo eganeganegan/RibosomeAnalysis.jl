@@ -250,6 +250,47 @@ Review `:unresolved` rows separately. Without an explicit pairing, the same
 unmapped neighbor may contribute separate observations in both structures.
 See [Contact changes](methodology.md#Contact-changes) for classification rules.
 
+### Functional center command line
+
+Run the following command from the repository root after downloading 4V6F.
+The same path can be used twice to compare copies in one file.
+
+```bash
+julia --project=. scripts/compare_functional_centers.jl \
+  --reference validation/data/4V6F.cif.gz --reference-chain BA \
+  --target validation/data/4V6F.cif.gz --target-chain CA \
+  --landmark decoding_center --cutoff 5 --contact-cutoff 4 \
+  --figure png --fit global --output results/4V6F-decoding
+```
+
+Omit `--figure` for tables alone. Install [CairoMakie](installation.md#Optional-plotting)
+for `png`, `svg` or `pdf`. The contact map shows only pairs with two rrnB
+positions. Each pair appears twice by symmetry and counts once. The bars show
+displacements for positions in either center. Use `--fit global`, `local` or
+`anchors` to change the bars. All fits are saved regardless of the figure.
+
+Other landmarks are `peptidyl_transferase_center` and `exit_tunnel_macrolide_site`.
+Use `--reference-label-chain`, `--target-label-chain`, `--reference-model`
+and `--target-model` to resolve ambiguous copies. Select `--alignment auto`,
+`sequence` or `rfam` for both inputs. To change the fitting atoms, pass
+a comma-separated list such as `--atom-names "P,C4'"`. Contacts still use
+all heavy atoms.
+
+| File in `tables/` | Contents |
+|:--|:--|
+| `fits.csv` | Fit status, atom counts, RMSDs, rotation and translation for each fit |
+| `residues.csv` | rrnB mapping, neighborhood membership and displacements for all positions |
+| `atom_pairs.csv` | Original 1-based atom indices paired by rrnB position |
+| `contact_residues.csv` | Contact endpoint IDs, residue identifiers and space-separated heavy-atom indices |
+| `contacts.csv` | Unordered pairs, classifications, reasons and minimum distances in Å |
+
+Join `residue_1` and `residue_2` in the contacts table to `id` in the
+endpoint table. Blank measurements indicate missing values. To supply
+`--residue-map pairs.csv`, make one row per verified additional match.
+Use the `reference_` and `target_` columns ending in `model_id`, `chain_id`,
+`number`, `insertion_code`, `name` and `label_chain_id` from the endpoint table.
+Leave absent insertion codes blank. Exclude automatically mapped rRNA rows.
+
 ## Ligands and sites
 
 Use explicit selection when possible:
