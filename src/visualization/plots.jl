@@ -98,3 +98,15 @@ table. Install and load `CairoMakie` before calling this optional plotting
 function.
 """
 plot_residue_sasa(args...; kwargs...) = _plotting_unavailable(:plot_residue_sasa)
+
+"""
+    plot_functional_center_comparison(comparison, network, path;
+        reference_label="Reference", target_label="Target", fit=:global)
+
+Write a PNG, SVG or PDF of mapped rrnB contacts and per-residue RMS
+displacements for the same functional center comparison. The two inputs
+come from `compare_functional_centers` and `compare_functional_center_contacts`.
+Load CairoMakie first. Choose `:global`, `:local` or `:anchors` for the bars.
+"""
+plot_functional_center_comparison(args...; kwargs...) =
+    _plotting_unavailable(:plot_functional_center_comparison)

@@ -70,6 +70,11 @@ julia --project=. scripts/compare_structures.jl \
   --reference state1.cif --target state2.cif \
   --output results/comparison-run
 
+julia --project=. scripts/compare_functional_centers.jl \
+  --reference state1.cif --reference-chain AA \
+  --target state2.cif --target-chain BA \
+  --landmark decoding_center --output results/center-run
+
 julia --project=. scripts/analyze_trajectory.jl \
   --topology system.pdb --trajectory simulation.xtc \
   --selection "all" --output results/trajectory-run

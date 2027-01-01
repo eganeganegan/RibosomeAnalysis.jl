@@ -13,6 +13,8 @@
 - Compare residue contacts in functional centers with
   `compare_functional_center_contacts`. Report conserved, gained, lost
   and unresolved contacts with both minimum distances.
+- Compare functional centers from the command line, export fit, residue,
+  atom and contact tables, and plot mapped contacts beside displacements.
 
 ### Fixed
 
