@@ -217,6 +217,39 @@ Run the worked example after downloading the public structures.
 julia --project=. examples/functional_center_comparison.jl validation/data/4V6F.cif.gz
 ```
 
+### Comparing functional center contacts
+
+Use the same two 4V6F copies to compare contacts. The 5 Å cutoff selects
+the neighborhoods. The 4 Å cutoff defines a contact between two residues.
+
+```julia
+network = compare_functional_center_contacts(structure, structure, :decoding_center;
+    reference_chain="BA", target_chain="CA", cutoff=5.0, contact_cutoff=4.0)
+display(network.counts)
+changes = filter(row -> row.change in (:gained, :lost), network.contacts)
+display(changes)
+pair = first(eachrow(changes))
+display(network.residues[[pair.residue_1, pair.residue_2], :])
+```
+
+From BA to CA, the contact between rrnB positions 517 and 529 is lost.
+Its minimum heavy-atom distance increases from 3.115 Å to 4.372 Å.
+The 517 and 532 contact is gained. Its distance decreases from 4.625 Å
+to 3.436 Å. These labels describe the direction of comparison only.
+
+The `residues` table gives the original heavy-atom indices, residue types,
+model and chain identities, membership and rrnB mapping statuses. To compare
+a ligand, protein residue or other neighbor outside the mapped rRNA, supply
+a one-to-one `residue_map`. Use pairs of the form
+`(residue_key, label_chain_id)` from each center's `residues` table.
+For example, given two independently verified ligand rows `a` and `b`, pass
+`residue_map=Dict((a.residue_key, a.label_chain_id) => (b.residue_key, b.label_chain_id))`.
+The map cannot override a mapped rrnB position.
+
+Review `:unresolved` rows separately. Without an explicit pairing, the same
+unmapped neighbor may contribute separate observations in both structures.
+See [Contact changes](methodology.md#Contact-changes) for classification rules.
+
 ## Ligands and sites
 
 Use explicit selection when possible:

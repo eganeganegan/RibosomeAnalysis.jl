@@ -1,10 +1,16 @@
-function _center_copy(structure, landmark, cutoff, chain, label, model, alignment)
+function _mapped_center(structure, landmark, cutoff, chain, label, model, alignment)
     component = _center_component(structure, landmark, cutoff, chain, label, model)
     mapping = map_rrna_positions(component; alignment)
     positions = _RIBOSOME_LANDMARKS[landmark].positions
     anchors = mapping[collect(positions), :]
     center = _select_center(structure, component, landmark, anchors, cutoff, true, false)
 
+    (; component, mapping, center)
+end
+
+function _center_copy(structure, landmark, cutoff, chain, label, model, alignment)
+    (; component, mapping, center) =
+        _mapped_center(structure, landmark, cutoff, chain, label, model, alignment)
     # Preserve original indices and restrict the fit to the selected polymer copy.
     groups = Dict{ResidueKey,Vector{Int}}()
     for i in component.atom_indices

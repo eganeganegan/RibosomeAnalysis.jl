@@ -10,6 +10,9 @@
 - Compare rRNA functional centers after global, local and anchor fits with
   `compare_functional_centers`. Report coverage, common atom counts,
   center RMSD and per-residue displacements.
+- Compare residue contacts in functional centers with
+  `compare_functional_center_contacts`. Report conserved, gained, lost
+  and unresolved contacts with both minimum distances.
 
 ### Fixed
 
