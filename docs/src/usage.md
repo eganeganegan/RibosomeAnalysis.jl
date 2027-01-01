@@ -252,16 +252,11 @@ See [Contact changes](methodology.md#Contact-changes) for classification rules.
 
 ### Functional center command line
 
-Run the following command from the repository root after downloading 4V6F.
-The same path can be used twice to compare copies in one file.
-
-```bash
-julia --project=. scripts/compare_functional_centers.jl \
-  --reference validation/data/4V6F.cif.gz --reference-chain BA \
-  --target validation/data/4V6F.cif.gz --target-chain CA \
-  --landmark decoding_center --cutoff 5 --contact-cutoff 4 \
-  --figure png --fit global --output results/4V6F-decoding
-```
+Run `scripts/compare_functional_centers.jl` with `--reference`, `--target`,
+`--landmark` and `--output`. To compare two copies in one file, supply the
+same path twice and select each copy with `--reference-chain` and
+`--target-chain`. The neighborhood radius (`--cutoff`) defaults to 5 Å
+and the contact distance (`--contact-cutoff`) defaults to 4 Å.
 
 Omit `--figure` for tables alone. Install [CairoMakie](installation.md#Optional-plotting)
 for `png`, `svg` or `pdf`. The contact map shows only pairs with two rrnB
@@ -270,7 +265,7 @@ E. coli rrnB base and position. The bars show RMS displacements for
 positions in either center. NA indicates an unavailable displacement. Use `--fit global`, `local` or
 `anchors` to change the bars. All fits are saved regardless of the figure.
 
-Other landmarks are `peptidyl_transferase_center` and `exit_tunnel_macrolide_site`.
+Choose `decoding_center`, `peptidyl_transferase_center` or `exit_tunnel_macrolide_site`.
 Use `--reference-label-chain`, `--target-label-chain`, `--reference-model`
 and `--target-model` to resolve ambiguous copies. Select `--alignment auto`,
 `sequence` or `rfam` for both inputs. To change the fitting atoms, pass
